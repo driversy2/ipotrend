@@ -205,6 +205,8 @@
   td.cap-on .bar { background: color-mix(in srgb, var(--capc) 20%, transparent); }
   td.cap-on .bar b { background: var(--capc); }
   /* 공모주 비중: 도넛 고리 + 가운데 숫자 (강조 시 고리와 숫자가 색으로) */
+  td.compcell { padding-right: 10px; }
+  td.compcell.cap-on { --capc: var(--accent-text); }
   td.sharecell { text-align: center; padding: 4px 2px; color: var(--faint); }
   .donut { display: block; width: clamp(40px, 3.4vw, 50px); height: auto; margin: 0 auto; }
   .donut circle { fill: none; stroke-width: 5; }
@@ -310,7 +312,7 @@
     .mgroup > div { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
     .mgroup.d1 > div, .mgroup.d2 > div { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .mgroup:first-child > div { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }   /* 기본: 윗줄 3칸 + 아랫줄 2칸 */
-    .mgroup:first-child .col-btn { grid-column: span 2; } .mgroup:first-child .col-btn:nth-child(n+4) { grid-column: span 3; }
+    .mgroup:first-child .col-btn { grid-column: span 2; }
     .mbar .col-btn { flex: 1 1 auto; border: 1px solid var(--line); border-radius: 8px; padding: 6px 6px; font-size: 13px; white-space: nowrap; text-align: center; }
     .mbar .col-btn.filtered { border-color: var(--accent); }
     .mbar .col-btn.sorted { color: var(--text); }
@@ -438,7 +440,7 @@
     .qf-chip { flex: 0 0 auto; }
   }
   /* 다음날(D+1) 열: 회색 투명 박스를 살짝 덮어 상장일과 구분 */
-  #stocks tbody td:nth-child(n+11), #stocks tfoot td:nth-child(n+6), #stocks tr.labels th:nth-child(n+11), #stocks tr.groups th:nth-child(3) { box-shadow: inset 0 0 0 100vmax rgba(128,128,128,.07); }
+  #stocks tbody td:nth-child(n+12), #stocks tfoot td:nth-child(n+6), #stocks tr.labels th:nth-child(n+12), #stocks tr.groups th:nth-child(3) { box-shadow: inset 0 0 0 100vmax rgba(128,128,128,.07); }
   /* 오늘의 요약: 시초 갭 · 시가 돌파 · 다음날 갭 */
   .verdict { margin: 0 0 14px; padding: 12px 16px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
   .verdict .vhead { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; margin-bottom: 10px; }
@@ -490,9 +492,21 @@
   /* 표 보기 방식 */
   .view-seg { margin-left: auto; }
   #stocks.simple { min-width: 980px; }
-  #stocks.simple tbody td:nth-child(n+11):not(.sd2), #stocks.simple tfoot td:nth-child(n+6):not(.sd2), #stocks.simple tr.labels th:nth-child(n+11):not(.sd2) { box-shadow: none; }
+  #stocks.simple tbody td:nth-child(n+12):not(.sd2), #stocks.simple tfoot td:nth-child(n+6):not(.sd2), #stocks.simple tr.labels th:nth-child(n+12):not(.sd2) { box-shadow: none; }
   #stocks.simple .sd2 { box-shadow: inset 0 0 0 100vmax rgba(128,128,128,.07); }
   @media (max-width: 760px) { .view-seg { display: none; } }
+  /* 청약경쟁률 · 시초가 관계 패널 */
+  .cmpbox { margin: 0 0 14px; }
+  .cmpbox .cdot { fill-opacity: .55; stroke-width: 1.4; cursor: default; } .cmpbox .cdot:hover { fill-opacity: .95; }
+  .cmpbox .cdot.up { fill: var(--up); stroke: var(--up); } .cmpbox .cdot.down { fill: var(--down); stroke: var(--down); } .cmpbox .cdot.flat { fill: var(--faint); stroke: var(--faint); }
+  .cmpbox .cdot.ring { fill-opacity: .12; stroke-dasharray: 3 2; }
+  .cmpbox .tier { stroke: var(--accent); stroke-width: 2.6; stroke-linecap: round; }
+  .cmpbox .tierv { font-size: 11px; font-weight: 700; fill: var(--accent-text); }
+  .cmpbox .sep { stroke: var(--line); stroke-dasharray: 3 4; }
+  .cmpbox .tr-sum.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cmpbox .cm-note { margin: 8px 2px 4px; color: var(--faint); font-size: 12px; line-height: 1.55; }
+  .cmpbox .cm-note b { color: var(--muted); font-weight: 600; }
+  .ch-legend i.lg.ring { background: none; border: 1.5px dashed var(--muted); }
 </style>
 </head>
 <body>
@@ -528,6 +542,8 @@
     <section class="cards" id="cards" aria-label="조건에 맞는 종목의 요약"></section>
     <section class="chartbox" id="trendbox" aria-label="상장일 순 신규주 트렌드"></section>
   </div>
+
+  <section class="chartbox cmpbox" id="cmpbox" aria-label="청약경쟁률과 시초가의 관계"></section>
 
   <section class="qf" aria-label="빠른 필터">
     <div class="qf-head">
@@ -579,11 +595,11 @@ const TIME_PRESETS = [{ label: "09:30 이후 (장중 반전)", test: v => v > 57
 
 // 표의 열 폭(%). COLUMNS 와 같은 순서이고 합이 100 이다
 // 간단 보기에서 숨기는 열(0부터): 상장일 고가 시각 · 다음날 고가 · 다음날 고가 시각 · 다음날 종가 (상장일 시가·고가·종가와 다음날 시가는 남긴다)
-const SIMPLE_HIDE = new Set([8, 11, 12, 13]);
+const SIMPLE_HIDE = new Set([9, 12, 13, 14]);
 const isSimple = () => state.view === "simple";
 const keepIdx = n => [...Array(n).keys()].filter(i => !SIMPLE_HIDE.has(i));
 const dropCells = (tr, idxs) => { const cs = [...tr.children]; idxs.forEach(i => cs[i] && cs[i].remove()); };
-const WIDTHS = [8.8, 7.6, 7.8, 5.6, 6.2, 17.0,  5.6, 6.2, 4.8, 5.6,  5.6, 6.2, 4.8, 5.6];
+const WIDTHS = [8.8, 7.2, 7.2, 5.6, 6.2, 6.2, 15.6,  5.6, 6.2, 4.8, 5.6,  5.6, 6.2, 4.8, 5.6];
 
 // 표의 열. short 는 머리글에만 쓰는 짧은 이름, tip 은 열 이름에 마우스를 올렸을 때 나오는 설명
 const COLUMNS = [
@@ -601,6 +617,10 @@ const COLUMNS = [
     tip: "유통물량 가운데 공모주가 차지하는 비율입니다. 높을수록 기존 주주 물량이 적습니다. 90% 이상이면 강조합니다.",
     presets: [{ label: "90% 이상", test: v => v >= 90 }, { label: "80% 이상", test: v => v >= 80 },
       { label: "70% 이상", test: v => v >= 70 }, { label: "70% 미만", test: v => v < 70 }] },
+  { key: "compGen", label: "청약경쟁률", sub: "일반 · N : 1", kind: "num", unit: ":1",
+    tip: "일반 투자자 공모주 청약 경쟁률입니다(N 대 1). 1,000:1 이상이면 강조합니다. 열 제목의 깔때기로 구간을 걸러 비교해 보세요.",
+    presets: [{ label: "1,500:1 이상", test: v => v >= 1500 }, { label: "1,000:1 이상", test: v => v >= 1000 }, { label: "500:1 이상", test: v => v >= 500 },
+      { label: "500:1 미만", test: v => v < 500 }, { label: "100:1 미만", test: v => v < 100 }] },
   { key: null, label: "흐름", sub: "공모가 기준",
     tip: "공모가(점선)에서 출발해 상장일 시가 → 고가 → 종가, 다음날 시가 → 고가 → 종가 순서로 이은 선입니다.\n· 빨간 굵은 선: 상장일 시가 → 고가 구간\n· 점선: 상장일 종가 → 다음날 시가(갭). 갭상승 빨강, 갭하락 파랑\n· 끝점: 마지막 가격이 공모가 이상이면 빨강, 아래면 파랑\n· 밝은 판: 다음날(D+1)" },
   { key: "openVsOffer", group: "상장일", label: "시가", sub: "공모가 대비 %", kind: "pct", start: "d1-start",
@@ -678,7 +698,10 @@ function toStock(r) {
     highTime2: minutes(r["상장 다음날 고가 시간정보(시:분)"]), close2: num(r["상장 다음날 종가"]),
     totalShares: num(r["상장후전체주식수"]),
     floatPct: ratioPct(r["유통주식비율"]), ipoPct: ratioPct(r["공모주비율"]),   // 전체 주식수 대비 %
+    bandLow: num(r["공모가밴드 하단"]), bandHigh: num(r["공모가밴드 상단"]),      // 희망 공모가 밴드
+    compGen: num(r["일반청약경쟁률"]), compInst: num(r["기관경쟁률"]),            // 청약 경쟁률 (N : 1)
   };
+  s.bandPos = (s.offer != null && s.bandLow != null && s.bandHigh != null) ? (s.offer >= s.bandHigh ? "상단 이상" : s.offer < s.bandLow ? "하단 미만" : "밴드 안") : null;
   s.floatCap = (s.totalShares != null && s.floatPct != null && s.offer != null) ? s.totalShares * s.floatPct / 100 * s.offer / 1e8 : null;
   s.ipoShare = (s.ipoPct != null && s.floatPct) ? s.ipoPct / s.floatPct * 100 : null;   // 유통물량 중 공모주 비중
   s.openVsOffer = chg(s.open1, s.offer);       // 상장일 시가: 공모가 대비
@@ -755,6 +778,7 @@ function valueLabels(c, s) {
   if (c.kind === "time") return [hhmm(v)];
   if (c.key === "floatCap") return [won(v) + "억"];
   if (c.key === "ipoShare") return [v.toFixed(0) + "%"];
+  if (c.key === "compGen") return [(v >= 100 ? Math.round(v).toLocaleString("ko-KR") : v >= 10 ? v.toFixed(0) : v.toFixed(1)) + ":1"];
   return [String(v)];
 }
 
@@ -770,6 +794,9 @@ const CAP_HIGHLIGHT = [200, 500];   // [이상, 미만]
 const capCls = v => v != null && v >= CAP_HIGHLIGHT[0] && v < CAP_HIGHLIGHT[1] ? "cap-on cap-" + Math.floor(v / 100) * 100 : "";
 // 공모주 비중 강조: 이 % 이상이면 유통물량 대부분이 공모주인 종목으로 보고 강조한다
 const IPO_SHARE_HIGH = 90;
+const COMP_HIGH = 1000;   // 일반청약경쟁률이 이 값(N:1) 이상이면 강조
+const compCls = v => v != null && v >= COMP_HIGH ? "cap-on" : "";
+const compTxt = v => v >= 100 ? Math.round(v).toLocaleString("ko-KR") : v >= 10 ? v.toFixed(0) : v.toFixed(1);
 const shareCls = v => v != null && v >= IPO_SHARE_HIGH ? "cap-on" : "";
 // 공모주 비중 도넛: 고리가 비중만큼 채워지고 가운데에 숫자를 쓴다
 const donut = v => { const r = 17, c = 2 * Math.PI * r, on = shareCls(v) !== "";
@@ -848,7 +875,7 @@ function spark(s, W = 220, H = 68, fs = 10) {
 
 // ── 상태 ─────────────────────────────────────────────────────────────
 // filters[열 key] = { preset: 조건 번호|null, min, max, off: 제외한 값 Set }
-const state = { filters: {}, sort: "listed", dir: -1, open: null, openCards: new Set(), trend: "openVsOffer", view: "full" };   // openCards: 모바일에서 펼쳐 둔 카드
+const state = { filters: {}, sort: "listed", dir: -1, open: null, openCards: new Set(), trend: "openVsOffer", view: "full", cmp: "gen" };   // openCards: 모바일에서 펼쳐 둔 카드
 let ALL = [];
 const filterOf = key => state.filters[key] || (state.filters[key] = { preset: null, min: null, max: null, off: new Set() });
 const isActive = f => !!f && (f.preset != null || f.min != null || f.max != null || f.off.size > 0);
@@ -878,7 +905,7 @@ function renderHead() {
   const tbl = document.getElementById("stocks"); tbl.classList.toggle("simple", isSimple());
   // 간단 보기에서도 흐름 열은 줄지 않게 19%로 두고, 나머지 열이 남는 폭을 나눠 쓴다
   let ws = WIDTHS.map(w => w);
-  if (isSimple()) { const keep = keepIdx(WIDTHS.length), flowI = 5, rest = keep.filter(i => i !== flowI), rsum = rest.reduce((a, i) => a + WIDTHS[i], 0);
+  if (isSimple()) { const keep = keepIdx(WIDTHS.length), flowI = 6, rest = keep.filter(i => i !== flowI), rsum = rest.reduce((a, i) => a + WIDTHS[i], 0);
     ws = keep.map(i => i === flowI ? 19 : WIDTHS[i] / rsum * 81); }
   document.querySelector("#stocks colgroup").innerHTML = ws.map(w => `<col style="width:${w.toFixed(2)}%">`).join("");
   document.querySelector("#stocks thead").innerHTML =
@@ -890,7 +917,7 @@ function renderHead() {
   if (isSimple()) {
     const gs = document.querySelectorAll("#stocks tr.groups th");
     groups.forEach((g, gi) => { let n = 0, at = groups.slice(0, gi).reduce((a, x) => a + x.span, 0); for (let i = at; i < at + g.span; i++) if (!SIMPLE_HIDE.has(i)) n++; gs[gi].colSpan = n; if (n < 2) gs[gi].querySelectorAll(".dtag").forEach(t => t.remove()); });
-    const lab = document.querySelector("#stocks tr.labels"); [...lab.children].forEach((c, i) => { if (i >= 10) c.classList.add("sd2"); });
+    const lab = document.querySelector("#stocks tr.labels"); [...lab.children].forEach((c, i) => { if (i >= 11) c.classList.add("sd2"); });
     dropCells(lab, [...SIMPLE_HIDE]);
   }
 }
@@ -901,15 +928,15 @@ function trimSimple() {
   document.querySelectorAll("#stocks tbody tr").forEach(tr => {
     if (tr.children.length === 1) { tr.children[0].colSpan = vis; return; }
     if (tr.classList.contains("upcoming")) {
-      const note = tr.querySelector(".up-note"); note.colSpan = 8 - hide.filter(i => i >= 6).length;
-      dropCells(tr, hide.filter(i => i < 6)); return; }
-    [...tr.children].forEach((c, i) => { if (i >= 10) c.classList.add("sd2"); });
+      const note = tr.querySelector(".up-note"); note.colSpan = 8 - hide.filter(i => i >= 7).length;
+      dropCells(tr, hide.filter(i => i < 7)); return; }
+    [...tr.children].forEach((c, i) => { if (i >= 11) c.classList.add("sd2"); });
     dropCells(tr, hide);
   });
   document.querySelectorAll("#stocks tfoot tr").forEach(tr => {
     const lead = tr.children[0], first = COLUMNS.findIndex(c => c.group);
     lead.colSpan = first - hide.filter(i => i < first).length;
-    [...tr.children].forEach((c, i) => { if (i >= 10 - first + 1) c.classList.add("sd2"); });
+    [...tr.children].forEach((c, i) => { if (i >= 11 - first + 1) c.classList.add("sd2"); });
     dropCells(tr, hide.filter(i => i >= first).map(i => i - first + 1));
   });
 }
@@ -926,7 +953,8 @@ function mobileCard(s) {
     ${label === "고가" && p != null && p <= OPEN_HIGH_PCT ? `<span class="oh-tag">시가고가</span>` : `<b class="${cls(p)}">${pct(p)}</b>`}<small>${won(price)}${m == null ? "" : ` · <span class="${m > LATE_MINUTES ? "late" : ""}">${hhmm(m)}</span>`}</small></span></div>`;
   const key = cardKey(s), open = state.openCards.has(key);
   const facts = `<div class="mfacts"><span>공모가<b>${won(s.offer)}</b></span><span>유통시총<b class="${capCls(s.floatCap)}">${s.floatCap == null ? "-" : won(s.floatCap) + "억"}</b></span>
-      <span>공모주 비중<b class="${shareCls(s.ipoShare)}">${s.ipoShare == null ? "-" : s.ipoShare.toFixed(0) + "%"}</b></span></div>`;
+      <span>공모주 비중<b class="${shareCls(s.ipoShare)}">${s.ipoShare == null ? "-" : s.ipoShare.toFixed(0) + "%"}</b></span>
+      <span>청약경쟁률<b class="${compCls(s.compGen)}">${s.compGen == null ? "-" : compTxt(s.compGen) + ":1"}</b></span></div>`;
   // 접힌 카드의 숫자: 입력된 값 가운데 가장 나중 가격과 그 공모가 대비 등락률
   const lastP = [s.close2, s.high2, s.open2, s.close1, s.high1, s.open1].find(v => v != null);
   const lastPct = lastP == null ? null : chg(lastP, s.offer);
@@ -1050,6 +1078,69 @@ function renderTrend(list) {
   const cw = box.querySelector(".chart-wrap"); if (cw) cw.scrollLeft = cw.scrollWidth;   // 좁은 화면에서는 가장 최근(오른쪽)이 먼저 보이게
 }
 
+// ── 청약경쟁률과 시초가(공모가 대비 시가)의 관계 ───────────────────────────────
+const CMP_KINDS = [["gen", "일반청약"], ["inst", "기관"]];
+const CMP_MIN_N = 6;      // 점이 이보다 적으면 그리지 않는다
+function rankAvg(a) {     // 같은 값은 평균 순위로 (스피어만 상관용)
+  const idx = a.map((v, i) => [v, i]).sort((x, y) => x[0] - y[0]), r = new Array(a.length);
+  for (let i = 0; i < idx.length;) { let j = i; while (j + 1 < idx.length && idx[j + 1][0] === idx[i][0]) j++; for (let k = i; k <= j; k++) r[idx[k][1]] = (i + j) / 2 + 1; i = j + 1; }
+  return r;
+}
+function spearman(xs, ys) {
+  const a = rankAvg(xs), b = rankAvg(ys), n = a.length, ma = avg(a), mb = avg(b);
+  let sab = 0, saa = 0, sbb = 0; for (let i = 0; i < n; i++) { sab += (a[i] - ma) * (b[i] - mb); saa += (a[i] - ma) ** 2; sbb += (b[i] - mb) ** 2; }
+  return saa && sbb ? sab / Math.sqrt(saa * sbb) : null;
+}
+function renderCompare(list) {
+  const box = document.getElementById("cmpbox"); if (!box) return;
+  const key = state.cmp === "inst" ? "compInst" : "compGen", kindName = state.cmp === "inst" ? "기관경쟁률" : "일반청약경쟁률";
+  const all = ALL.filter(s => !s.upcoming && s[key] != null && s.openVsOffer != null), grp = isGrouped();
+  const items = list.filter(s => !s.upcoming && s[key] != null && s.openVsOffer != null && s[key] > 0);
+  const head = `<div class="ch-head"><div class="ch-t"><b>청약경쟁률과 시초가</b><span class="basis-badge">상장 ${items.length}종목 기준</span><span>${kindName} ↔ 공모가 대비 상장일 시가 · ${nNote(items.length, all.length, grp)}</span></div>${
+    seg("cmp", state.cmp, CMP_KINDS)}</div>`;
+  if (items.length < CMP_MIN_N) { box.innerHTML = head + `<div class="ch-empty">경쟁률이 입력된 상장 종목이 ${CMP_MIN_N}개 미만이라 그리지 않습니다.</div>`; return; }
+
+  const xs = items.map(s => s[key]), ys = items.map(s => s.openVsOffer), rho = spearman(xs, ys);
+  const strength = r => r == null ? "-" : Math.abs(r) >= 0.6 ? "강한" : Math.abs(r) >= 0.3 ? "뚜렷한" : "약한";
+  // 경쟁률 순서로 3등분한 구간별 시초가 중앙값
+  const sorted = [...items].sort((a, b) => a[key] - b[key]), n = sorted.length, cut = [0, Math.round(n / 3), Math.round(2 * n / 3), n];
+  const tiers = ["하위", "중위", "상위"].map((t, i) => { const g = sorted.slice(cut[i], cut[i + 1]); return { t, g, med: median(g.map(s => s.openVsOffer)), lo: g[0][key], hi: g[g.length - 1][key] }; });
+  const fx = v => v >= 100 ? Math.round(v).toLocaleString("ko-KR") : v >= 10 ? v.toFixed(0) : v.toFixed(1);
+  const chip = (label, v, sub) => `<div><small>${label}</small><b class="${cls(v)}">${v == null ? "-" : pct(v)}</b><em>${sub}</em></div>`;
+  const sum = `<div class="tr-sum"><div><small>순위 상관 (스피어만)</small><b>${rho == null ? "-" : (rho > 0 ? "+" : "") + rho.toFixed(2)}</b><em>${rho == null ? "" : strength(rho) + (rho > 0 ? " 양의 관계" : " 음의 관계")}</em></div>${
+    tiers.map(x => chip(`경쟁률 ${x.t} 1/3 · 시초 중앙값`, x.med, `${fx(x.lo)}~${fx(x.hi)}:1 · ${x.g.filter(s => s.openVsOffer > 0).length} / ${x.g.length} 갭상승`)).join("")}</div>`;
+
+  // 공모가 밴드 위치별 (밴드를 입력한 종목만)
+  const bandItems = items.filter(s => s.bandPos);
+  const bandSum = bandItems.length >= CMP_MIN_N ? `<div class="tr-sum three" style="margin-top:6px">${["상단 이상", "밴드 안", "하단 미만"].map(p => {
+    const g = bandItems.filter(s => s.bandPos === p); return chip(`공모가 ${p} · 시초 중앙값`, g.length ? median(g.map(s => s.openVsOffer)) : null, `${g.length}종목${g.length ? ` · 경쟁률 중앙값 ${fx(median(g.map(s => s[key])))}:1` : ""}`); }).join("")}</div>` : "";
+
+  // 산점도: 가로는 경쟁률(로그), 세로는 공모가 대비 시가 %
+  const W = 720, H = 236, padL = 48, padR = 16, top = 16, bot = 34, f = v => v.toFixed(1);
+  const lx0 = Math.log10(Math.min(...xs) * 0.75), lx1 = Math.log10(Math.max(...xs) * 1.35);
+  const X = v => padL + (Math.log10(v) - lx0) / (lx1 - lx0) * (W - padL - padR);
+  const yMin = Math.min(...ys), yMax = Math.max(...ys), ystep = (yMax - Math.min(yMin, 0)) > 260 ? 100 : 50;
+  const lo = Math.max(-100, Math.floor((Math.min(yMin, 0) - 5) / ystep) * ystep), hi = Math.ceil((yMax + 5) / ystep) * ystep;
+  const Y = v => H - bot - (v - lo) / (hi - lo) * (H - top - bot);
+  const xt = []; for (let e = Math.floor(lx0); e <= Math.ceil(lx1); e++) [1, 2, 5].forEach(m => { const v = m * Math.pow(10, e); if (Math.log10(v) >= lx0 && Math.log10(v) <= lx1) xt.push(v); });
+  const yt = []; for (let t = lo; t <= hi + 1e-9; t += ystep) yt.push(t);
+  const grid = yt.map(t => `<line class="${t === 0 ? "zero0" : "grid"}" x1="${padL}" x2="${W - padR}" y1="${f(Y(t))}" y2="${f(Y(t))}"/><text class="ax" x="${padL - 6}" y="${f(Y(t) + 4)}" text-anchor="end">${t > 0 ? "+" : ""}${t}%</text>`).join("") +
+    xt.map(v => `<line class="grid" x1="${f(X(v))}" x2="${f(X(v))}" y1="${top - 2}" y2="${H - bot}" opacity=".45"/><text class="ax" x="${f(X(v))}" y="${H - 16}" text-anchor="middle">${fx(v)}</text>`).join("");
+  // 구간 경계와 구간별 중앙값 막대
+  const seps = [1, 2].map(i => { const a = sorted[cut[i] - 1][key], b = sorted[cut[i]][key], v = Math.sqrt(a * b); return `<line class="sep" x1="${f(X(v))}" x2="${f(X(v))}" y1="${top - 2}" y2="${H - bot}"/>`; }).join("");
+  const tierBars = tiers.map(x => { const x0 = X(Math.max(x.lo * 0.9, Math.pow(10, lx0))), x1 = X(Math.min(x.hi * 1.1, Math.pow(10, lx1))); return x.med == null ? "" :
+    `<line class="tier" x1="${f(x0)}" x2="${f(x1)}" y1="${f(Y(x.med))}" y2="${f(Y(x.med))}"/><text class="tierv" x="${f((x0 + x1) / 2)}" y="${f(Y(x.med) - 6)}" text-anchor="middle">${pct(x.med).replace(".0", "")}</text>`; }).join("");
+  const dots = items.map(s => { const v = s.openVsOffer, c = v > 0 ? "up" : v < 0 ? "down" : "flat";
+    return `<circle class="cdot chit ${c}${s.bandPos && s.bandPos !== "상단 이상" ? " ring" : ""}" cx="${f(X(s[key]))}" cy="${f(Y(v))}" r="5" data-ct-name="${attr(s.name)}" data-ct-meta="${s.listed} 상장 · ${kindName} ${fx(s[key])}:1${s.bandPos ? " · 공모가 " + s.bandPos : ""}" data-ct-val="공모가 대비 시가 ${pct(v)}" data-ct-cls="${c}"/>`; }).join("");
+  box.innerHTML = head + `<div class="ch-legend"><span><i class="lg dot"></i>시가가 공모가보다 높게 출발</span><span><i class="lg dot down"></i>낮게 출발</span>${
+    bandItems.length ? `<span><i class="lg ring"></i>점선 테두리: 공모가가 밴드 상단 미만</span>` : ""}<span><i></i>구간별 중앙값</span></div>
+    <div class="chart-wrap"><svg class="chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${kindName}와 공모가 대비 시가의 산점도">
+      ${grid}${seps}${tierBars}${dots}
+      <text class="dl" x="${W - padR}" y="${H - 3}" text-anchor="end">${kindName} (배 · 로그 눈금) →</text>
+    </svg></div>` + sum + bandSum +
+    `<p class="cm-note"><b>경향이지 인과는 아닙니다.</b> 경쟁률이 높은 종목은 대체로 공모가를 밴드 상단 이상으로 확정했고, 그만큼 시초가도 높게 출발했습니다. 표본이 적은 만큼 참고용으로 보세요.</p>`;
+}
+
 // ── 분석 패널: 흐름 차트 · 종목별 분포 · 첫날 마감 구간별 다음날 ─────────────────
 const STAT_MIN_N = 10;      // 이 개수 미만이면 "표본 적음" 을 붙인다
 const isGrouped = () => Object.values(state.filters).some(isActive);   // 필터가 하나라도 걸려 있는가
@@ -1085,6 +1176,7 @@ const QUICK_FILTERS = [
   { label: "유통시총 400억 미만", col: "floatCap", preset: "400억 미만" },
   { label: "유통시총 500억 미만", col: "floatCap", preset: "500억 미만" },
   { label: "공모주 비중 90% 이상", col: "ipoShare", preset: "90% 이상" },
+  { label: "청약경쟁률 1,000:1 이상", col: "compGen", preset: "1,000:1 이상" },
   { label: "최근 3개월", col: "listed", preset: "최근 3개월" },
   { sep: "테마" },
   { label: "AI", col: "themes", match: /^AI/ },
@@ -1148,6 +1240,7 @@ function renderBody(list) {
     <td class="left themes">${themeHtml(s)}</td>
     <td class="capcell ${capCls(s.floatCap)}"><span class="capv">${s.floatCap == null ? "-" : won(s.floatCap)}</span>${s.floatCap == null ? "" : `<span class="capu">억원</span>` + bar(Math.sqrt(s.floatCap / maxCap))}</td>
     <td class="sharecell">${s.ipoShare == null ? "-" : donut(s.ipoShare)}</td>
+    <td class="compcell ${compCls(s.compGen)}">${s.compGen == null ? "-" : `<span class="capv">${compTxt(s.compGen)}</span><span class="capu">: 1</span>`}</td>
     ${s.upcoming ? `<td class="flow">${spark(s, 250, 62)}</td>` : `<td class="flow has-tip"${storyAttr(s)}>${spark(s, 250, 62)}</td>`}`;
   document.querySelector("#stocks tbody").innerHTML = sorted.map(s => s.upcoming
     ? `<tr class="upcoming">${head(s)}
@@ -1230,7 +1323,7 @@ function renderBrief() {
 
 function render() {
   const list = ALL.filter(passes);
-  renderCards(list); renderTrend(list); renderQuick(); renderActive(); renderBody(list); renderFoot(list); trimSimple(); updateHead(); renderVerdict(); renderBrief();
+  renderCards(list); renderTrend(list); renderCompare(list); renderQuick(); renderActive(); renderBody(list); renderFoot(list); trimSimple(); updateHead(); renderVerdict(); renderBrief();
 }
 
 // ── 열 메뉴 ──────────────────────────────────────────────────────────
@@ -1372,6 +1465,10 @@ if (typeof document !== "undefined") {
   trendbox.addEventListener("mousemove", e => { const el = e.target.closest(".hit"); if (!el) { ctip.hidden = true; return; }
     ctip.innerHTML = `<b>${esc(el.dataset.ctName)}</b>${esc(el.dataset.ctMeta)}<strong class="${el.dataset.ctCls}">${esc(el.dataset.ctVal)}</strong>`; ctip.hidden = false; moveCtip(e); });
   trendbox.addEventListener("mouseleave", () => { ctip.hidden = true; });
+  const cmpbox = document.getElementById("cmpbox");
+  cmpbox.addEventListener("mousemove", e => { const el = e.target.closest(".chit"); if (!el) { ctip.hidden = true; return; }
+    ctip.innerHTML = `<b>${esc(el.dataset.ctName)}</b>${esc(el.dataset.ctMeta)}<strong class="${el.dataset.ctCls}">${esc(el.dataset.ctVal)}</strong>`; ctip.hidden = false; moveCtip(e); });
+  cmpbox.addEventListener("mouseleave", () => { ctip.hidden = true; });
 
   // 페이지 전체
   document.addEventListener("click", e => {
@@ -1398,6 +1495,7 @@ if (typeof document !== "undefined") {
   document.querySelector(".table-box").addEventListener("scroll", closePop);
 
   document.getElementById("trendbox").addEventListener("click", e => { const b = e.target.closest("[data-trend]"); if (b) { state.trend = b.dataset.trend; render(); } });
+  document.getElementById("cmpbox").addEventListener("click", e => { const b = e.target.closest("[data-cmp]"); if (b) { state.cmp = b.dataset.cmp; render(); } });
   document.getElementById("qf-chips").addEventListener("click", e => { const b = e.target.closest("[data-qf]"); if (!b) return; closePop(); quickToggle(QUICK_FILTERS[Number(b.dataset.qf)]); render(); });
   document.getElementById("viewseg").addEventListener("click", e => { const b = e.target.closest("[data-view]"); if (!b) return; closePop(); state.view = b.dataset.view;
     document.querySelectorAll("#viewseg button").forEach(x => x.setAttribute("aria-pressed", x === b)); document.getElementById("viewseg").dataset.active = state.view;
