@@ -206,7 +206,14 @@
   td.cap-on .bar b { background: var(--capc); }
   /* 공모주 비중: 도넛 고리 + 가운데 숫자 (강조 시 고리와 숫자가 색으로) */
   td.compcell { padding-right: 10px; }
+  td.compcell .capv i { font-style: normal; font-size: .6em; font-weight: 600; margin-left: 2px; opacity: .55; letter-spacing: 0; }
+  td.compcell .bar { max-width: 56px; }
+  .mini-seg { display: inline-flex; gap: 1px; margin-top: 3px; padding: 1.5px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface-2); }
+  .mini-seg button { border: 0; background: none; color: var(--faint); font-size: 10.5px; font-weight: 600; padding: 1px 6px; border-radius: 4px; cursor: pointer; line-height: 1.5; }
+  .mini-seg button:hover { color: var(--text); }
+  .mini-seg button[aria-pressed="true"] { background: var(--surface-3); color: var(--accent-text); box-shadow: 0 0 0 1px var(--line); }
   td.compcell.cap-on { --capc: var(--accent-text); }
+  th:has(.mini-seg) { text-align: center; }
   td.sharecell { text-align: center; padding: 4px 2px; color: var(--faint); }
   .donut { display: block; width: clamp(40px, 3.4vw, 50px); height: auto; margin: 0 auto; }
   .donut circle { fill: none; stroke-width: 5; }
@@ -584,6 +591,7 @@
 <div class="ctip" id="ctip" role="tooltip" hidden></div>
 <div class="pop" id="pop" role="dialog" aria-label="열 정렬과 필터" hidden></div>
 
+<script src="data/ipo.js"></script>
 <script>
 // ── 설정 ─────────────────────────────────────────────────────────────
 const OPEN_HIGH_PCT = 1;              // 고가가 시가 대비 이 % 이내면 "시가고가"(시가가 곧 고점)로 본다
@@ -627,8 +635,8 @@ const COLUMNS = [
     tip: "유통물량 가운데 공모주가 차지하는 비율입니다. 높을수록 기존 주주 물량이 적습니다. 90% 이상이면 강조합니다.",
     presets: [{ label: "90% 이상", test: v => v >= 90 }, { label: "80% 이상", test: v => v >= 80 },
       { label: "70% 이상", test: v => v >= 70 }, { label: "70% 미만", test: v => v < 70 }] },
-  { key: "compGen", label: "청약경쟁률", sub: "일반 · N : 1", kind: "num", unit: ":1",
-    tip: "일반 투자자 공모주 청약 경쟁률입니다(N 대 1). 1,000:1 이상이면 강조합니다. 열 제목의 깔때기로 구간을 걸러 비교해 보세요.",
+  { key: "comp", label: "청약경쟁률", sub: "N : 1", kind: "num", unit: ":1",
+    tip: "공모주 청약 경쟁률(N 대 1)입니다. 제목 아래 버튼으로 일반 투자자 · 기관을 바꿔 볼 수 있고, 1,000:1 이상이면 강조합니다. 깔때기로 구간을 걸러 비교해 보세요.",
     presets: [{ label: "1,500:1 이상", test: v => v >= 1500 }, { label: "1,000:1 이상", test: v => v >= 1000 }, { label: "500:1 이상", test: v => v >= 500 },
       { label: "500:1 미만", test: v => v < 500 }, { label: "100:1 미만", test: v => v < 100 }] },
   { key: null, label: "흐름", sub: "공모가 기준",
@@ -788,7 +796,7 @@ function valueLabels(c, s) {
   if (c.kind === "time") return [hhmm(v)];
   if (c.key === "floatCap") return [won(v) + "억"];
   if (c.key === "ipoShare") return [v.toFixed(0) + "%"];
-  if (c.key === "compGen") return [(v >= 100 ? Math.round(v).toLocaleString("ko-KR") : v >= 10 ? v.toFixed(0) : v.toFixed(1)) + ":1"];
+  if (c.key === "comp") return [(v >= 100 ? Math.round(v).toLocaleString("ko-KR") : v >= 10 ? v.toFixed(0) : v.toFixed(1)) + ":1"];
   return [String(v)];
 }
 
@@ -922,7 +930,7 @@ function renderHead() {
     `<tr class="groups">${groups.map(g => `<th colspan="${g.span}" class="${g.start || ""}">${g.name ? `<span class="gname ${g.start === "d2-start" ? "g2" : ""}">${g.name}<i class="dtag">${DAY_TAG[g.name]}</i></span>` : ""}</th>`).join("")}</tr>` +
     `<tr class="labels">${COLUMNS.map(c => c.key
       ? `<th class="${c.left ? "left" : ""} ${c.start || ""} ${c.tip ? "has-tip" : ""}"${tipAttr(c)}><button class="col-btn" type="button" data-col="${c.key}"
-           aria-haspopup="dialog" aria-expanded="false">${c.short || c.label}<span class="ind">${FUNNEL}</span><small>${c.sub}</small></button></th>`
+           aria-haspopup="dialog" aria-expanded="false">${c.short || c.label}<span class="ind">${FUNNEL}</span><small>${c.sub}</small></button>${c.key === "comp" ? `<span class="mini-seg" role="group" aria-label="경쟁률 종류">${CMP_KINDS.map(([k, n]) => `<button type="button" data-cmp="${k}" aria-pressed="${state.cmp === k}">${n.replace("청약", "")}</button>`).join("")}</span>` : ""}</th>`
       : `<th class="plain ${c.tip ? "has-tip" : ""}"${tipAttr(c)}>${c.label}<small>${c.sub}</small></th>`).join("")}</tr>`;
   if (isSimple()) {
     const gs = document.querySelectorAll("#stocks tr.groups th");
@@ -964,7 +972,7 @@ function mobileCard(s) {
   const key = cardKey(s), open = state.openCards.has(key);
   const facts = `<div class="mfacts"><span>공모가<b>${won(s.offer)}</b></span><span>유통시총<b class="${capCls(s.floatCap)}">${s.floatCap == null ? "-" : won(s.floatCap) + "억"}</b></span>
       <span>공모주 비중<b class="${shareCls(s.ipoShare)}">${s.ipoShare == null ? "-" : s.ipoShare.toFixed(0) + "%"}</b></span>
-      <span>청약경쟁률<b class="${compCls(s.compGen)}">${s.compGen == null ? "-" : compTxt(s.compGen) + ":1"}</b></span></div>`;
+      <span>${state.cmp === "inst" ? "기관" : "일반"}경쟁률<b class="${compCls(s.comp)}">${s.comp == null ? "-" : compTxt(s.comp) + ":1"}</b></span></div>`;
   // 접힌 카드의 숫자: 입력된 값 가운데 가장 나중 가격과 그 공모가 대비 등락률
   const lastP = [s.close2, s.high2, s.open2, s.close1, s.high1, s.open1].find(v => v != null);
   const lastPct = lastP == null ? null : chg(lastP, s.offer);
@@ -1179,22 +1187,28 @@ function renderActive() {
 }
 
 // 빠른 필터: 자주 쓰는 조건을 칩으로 미리 보여 준다. 열 메뉴와 같은 필터(state.filters)를 켜고 끄므로 열 메뉴·조건 태그와 늘 같은 상태를 본다
-const QUICK_FILTERS = [
+let QUICK_FILTERS = [];
+const baseChips = () => [
   { label: "유통시총 300억 미만", col: "floatCap", preset: "300억 미만" },
   { label: "유통시총 400억 미만", col: "floatCap", preset: "400억 미만" },
   { label: "유통시총 500억 미만", col: "floatCap", preset: "500억 미만" },
   { label: "공모주 비중 90% 이상", col: "ipoShare", preset: "90% 이상" },
-  { label: "청약경쟁률 1,000:1 이상", col: "compGen", preset: "1,000:1 이상" },
+  { label: `${state.cmp === "inst" ? "기관" : "일반청약"}경쟁률 1,000:1 이상`, col: "comp", preset: "1,000:1 이상" },
   { label: "최근 3개월", col: "listed", preset: "최근 3개월" },
   { sep: "테마" },
-  { label: "AI", col: "themes", match: /^AI/ },
-  { label: "로봇", col: "themes", match: /^로봇/ },
-  { label: "반도체", col: "themes", match: /^반도체/ },
-  { label: "바이오", col: "themes", match: /^바이오/ },
-  { label: "방산", col: "themes", match: /^방산/ },
-  { label: "우주", col: "themes", match: /우주/ },
-  { label: "이차전지", col: "themes", match: /이차전지|2차전지/ },
 ];
+// 테마 칩은 CSV 에 실제로 있는 테마로 자동 생성한다. 앞 두 글자가 같은 테마는 한 칩으로 묶고(예: AI·AI인프라 → AI), 종목 수가 많은 순으로 놓는다
+function themeChips() {
+  const groups = new Map();
+  ALL.forEach(s => s.themes.forEach(t => { const k = t.slice(0, 2); if (!groups.has(k)) groups.set(k, new Set()); groups.get(k).add(t); }));
+  const lcp = a => a.reduce((p, t) => { let i = 0; while (i < p.length && p[i] === t[i]) i++; return p.slice(0, i); });
+  const esc2 = x => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return [...groups.values()].map(set => {
+    const names = [...set], label = names.length > 1 ? lcp(names) : names[0];
+    const m = new RegExp("^" + esc2(label));
+    return { label, col: "themes", match: m, n: ALL.filter(s => s.themes.some(t => m.test(t))).length };
+  }).sort((a, b) => b.n - a.n || a.label.localeCompare(b.label, "ko"));
+}
 const presetIndex = q => colOf(q.col).presets.findIndex(p => p.label === q.preset);
 function quickActive(q) {
   const f = state.filters[q.col];
@@ -1218,6 +1232,7 @@ function quickCount(q) {
   return ALL.filter(s => s[q.col] != null && p.test(s[q.col], s)).length;
 }
 function renderQuick() {
+  QUICK_FILTERS = [...baseChips(), ...themeChips()];
   document.getElementById("qf-chips").innerHTML = QUICK_FILTERS.map((q, i) => {
     if (q.sep) return `<span class="qf-sep">${q.sep}</span>`;
     const on = quickActive(q);
@@ -1240,7 +1255,7 @@ function renderBody(list) {
   const highCell = (price, p, cap) => isOpenHigh(p)
     ? `<td title="시가 대비 ${pct(p)}"><span class="oh-tag">시가고가</span><span class="price">${won(price)}</span></td>` : cell(price, p, cap);
   const time = m => `<td class="time ${m != null && m > LATE_MINUTES ? "late" : ""}"><span>${hhmm(m)}</span></td>`;
-  const maxCap = Math.max(1, ...vals(ALL, "floatCap"));   // 유통시총 막대의 기준 (제곱근 눈금)
+  const maxComp = Math.max(10, ...vals(ALL, "comp")), maxCap = Math.max(1, ...vals(ALL, "floatCap"));   // 유통시총 막대의 기준 (제곱근 눈금)
   const storyAttr = s => ` data-tip="${attr(flowStory(s))}" data-tip-title="${esc(s.name)} 흐름"`;
   const head = s => `
     <td class="left date">${dateLabel(s.listed)}</td>
@@ -1248,7 +1263,7 @@ function renderBody(list) {
     <td class="left themes">${themeHtml(s)}</td>
     <td class="capcell ${capCls(s.floatCap)}"><span class="capv">${s.floatCap == null ? "-" : won(s.floatCap)}</span>${s.floatCap == null ? "" : `<span class="capu">억원</span>` + bar(Math.sqrt(s.floatCap / maxCap))}</td>
     <td class="sharecell">${s.ipoShare == null ? "-" : donut(s.ipoShare)}</td>
-    <td class="compcell ${compCls(s.compGen)}">${s.compGen == null ? "-" : `<span class="capv">${compTxt(s.compGen)}</span><span class="capu">: 1</span>`}</td>
+    <td class="compcell ${compCls(s.comp)}">${s.comp == null ? "-" : `<span class="capv">${compTxt(s.comp)}<i>:1</i></span><span class="capu">${state.cmp === "inst" ? "기관" : "일반"}</span>` + bar(Math.log10(s.comp + 1) / Math.log10(maxComp + 1))}</td>
     ${s.upcoming ? `<td class="flow">${spark(s, 250, 62)}</td>` : `<td class="flow has-tip"${storyAttr(s)}>${spark(s, 250, 62)}</td>`}`;
   document.querySelector("#stocks tbody").innerHTML = sorted.map(s => s.upcoming
     ? `<tr class="upcoming">${head(s)}
@@ -1330,6 +1345,7 @@ function renderBrief() {
 }
 
 function render() {
+  ALL.forEach(s => { s.comp = state.cmp === "inst" ? s.compInst : s.compGen; });   // 표의 청약경쟁률 열은 일반/기관 중 고른 쪽
   const list = ALL.filter(passes);
   renderCards(list); renderTrend(list); renderCompare(list); renderQuick(); renderActive(); renderBody(list); renderFoot(list); trimSimple(); updateHead(); renderVerdict(); renderBrief();
 }
@@ -1503,7 +1519,10 @@ if (typeof document !== "undefined") {
   document.querySelector(".table-box").addEventListener("scroll", closePop);
 
   document.getElementById("trendbox").addEventListener("click", e => { const b = e.target.closest("[data-trend]"); if (b) { state.trend = b.dataset.trend; render(); } });
-  document.getElementById("cmpbox").addEventListener("click", e => { const b = e.target.closest("[data-cmp]"); if (b) { state.cmp = b.dataset.cmp; render(); } });
+  const setCmp = e => { const b = e.target.closest("[data-cmp]"); if (!b || state.cmp === b.dataset.cmp) return; closePop(); state.cmp = b.dataset.cmp; delete state.filters.comp; if (state.sort === "comp") { state.sort = "listed"; state.dir = -1; }
+    document.querySelectorAll("#stocks th .mini-seg button").forEach(x => x.setAttribute("aria-pressed", x.dataset.cmp === state.cmp)); render(); };
+  document.getElementById("cmpbox").addEventListener("click", setCmp);
+  document.querySelector("#stocks thead").addEventListener("click", setCmp);
   document.getElementById("qf-chips").addEventListener("click", e => { const b = e.target.closest("[data-qf]"); if (!b) return; closePop(); quickToggle(QUICK_FILTERS[Number(b.dataset.qf)]); render(); });
   document.getElementById("viewseg").addEventListener("click", e => { const b = e.target.closest("[data-view]"); if (!b) return; closePop(); state.view = b.dataset.view;
     document.querySelectorAll("#viewseg button").forEach(x => x.setAttribute("aria-pressed", x === b)); document.getElementById("viewseg").dataset.active = state.view;
@@ -1511,8 +1530,10 @@ if (typeof document !== "undefined") {
     renderHead(); render(); });
   try { const v = localStorage.getItem("ipoflow.view"); if (v === "simple") { state.view = v; document.getElementById("viewseg").dataset.active = v; document.querySelectorAll("#viewseg button").forEach(x => x.setAttribute("aria-pressed", x.dataset.view === v)); } } catch (_) {}
   renderHead(); renderMobileBar();
+  // 서버가 있으면 ipo.csv 를 읽고, 파일을 더블클릭해 연 경우(file://)에는 브라우저가 fetch 를 막으므로 data/ipo.js 의 같은 내용을 쓴다
   fetch("data/ipo.csv", { cache: "no-store" })
     .then(res => { if (!res.ok) throw new Error("data/ipo.csv 를 불러오지 못했습니다 (" + res.status + ")"); return res.text(); })
+    .catch(err => { if (typeof window.IPO_CSV === "string") return window.IPO_CSV; throw err; })
     .then(text => { ALL = parseCsv(text).filter(r => r["종목명"]).map(toStock); render(); })
     .catch(err => { document.querySelector("#stocks tbody").innerHTML =
       `<tr><td colspan="${COLUMNS.length}" class="empty">${esc(err.message)}</td></tr>`; });
