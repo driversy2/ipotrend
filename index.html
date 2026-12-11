@@ -504,8 +504,18 @@
   .cmpbox .tierv { font-size: 11px; font-weight: 700; fill: var(--accent-text); }
   .cmpbox .sep { stroke: var(--line); stroke-dasharray: 3 4; }
   .cmpbox .tr-sum.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cmpbox { padding-top: 10px; padding-bottom: 10px; }
+  .cmpbox .cm-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 4px 18px; align-items: center; margin-top: 2px; }
+  .cmpbox .cm-grid .chart-wrap .chart-svg { min-width: 0; }
+  .cmpbox .cm-side { display: grid; gap: 6px; min-width: 0; }
+  .cmpbox .cm-side .tr-sum { margin: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cmpbox .cm-side .tr-sum.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cmpbox .cm-side .tr-sum > div { padding: 6px 9px; }
+  .cmpbox .cm-side .tr-sum b { font-size: 15px; }
+  .cmpbox .ch-legend { margin: 0; font-size: 11.5px; gap: 12px; }
   .cmpbox .cm-note { margin: 8px 2px 4px; color: var(--faint); font-size: 12px; line-height: 1.55; }
   .cmpbox .cm-note b { color: var(--muted); font-weight: 600; }
+  @media (max-width: 1100px) { .cmpbox .cm-grid { grid-template-columns: 1fr; } .cmpbox .cm-grid .chart-wrap .chart-svg { min-width: 480px; } }
   .ch-legend i.lg.ring { background: none; border: 1.5px dashed var(--muted); }
 </style>
 </head>
@@ -1096,7 +1106,7 @@ function renderCompare(list) {
   const key = state.cmp === "inst" ? "compInst" : "compGen", kindName = state.cmp === "inst" ? "기관경쟁률" : "일반청약경쟁률";
   const all = ALL.filter(s => !s.upcoming && s[key] != null && s.openVsOffer != null), grp = isGrouped();
   const items = list.filter(s => !s.upcoming && s[key] != null && s.openVsOffer != null && s[key] > 0);
-  const head = `<div class="ch-head"><div class="ch-t"><b>청약경쟁률과 시초가</b><span class="basis-badge">상장 ${items.length}종목 기준</span><span>${kindName} ↔ 공모가 대비 상장일 시가 · ${nNote(items.length, all.length, grp)}</span></div>${
+  const head = `<div class="ch-head"><div class="ch-t"><b>청약경쟁률과 시초가</b><span class="basis-badge">상장 ${items.length}종목</span><span>${nNote(items.length, all.length, grp)}</span></div>${
     seg("cmp", state.cmp, CMP_KINDS)}</div>`;
   if (items.length < CMP_MIN_N) { box.innerHTML = head + `<div class="ch-empty">경쟁률이 입력된 상장 종목이 ${CMP_MIN_N}개 미만이라 그리지 않습니다.</div>`; return; }
 
@@ -1107,16 +1117,16 @@ function renderCompare(list) {
   const tiers = ["하위", "중위", "상위"].map((t, i) => { const g = sorted.slice(cut[i], cut[i + 1]); return { t, g, med: median(g.map(s => s.openVsOffer)), lo: g[0][key], hi: g[g.length - 1][key] }; });
   const fx = v => v >= 100 ? Math.round(v).toLocaleString("ko-KR") : v >= 10 ? v.toFixed(0) : v.toFixed(1);
   const chip = (label, v, sub) => `<div><small>${label}</small><b class="${cls(v)}">${v == null ? "-" : pct(v)}</b><em>${sub}</em></div>`;
-  const sum = `<div class="tr-sum"><div><small>순위 상관 (스피어만)</small><b>${rho == null ? "-" : (rho > 0 ? "+" : "") + rho.toFixed(2)}</b><em>${rho == null ? "" : strength(rho) + (rho > 0 ? " 양의 관계" : " 음의 관계")}</em></div>${
-    tiers.map(x => chip(`경쟁률 ${x.t} 1/3 · 시초 중앙값`, x.med, `${fx(x.lo)}~${fx(x.hi)}:1 · ${x.g.filter(s => s.openVsOffer > 0).length} / ${x.g.length} 갭상승`)).join("")}</div>`;
+  const sum = `<div class="tr-sum"><div><small>순위 상관</small><b>${rho == null ? "-" : (rho > 0 ? "+" : "") + rho.toFixed(2)}</b><em>${rho == null ? "" : strength(rho) + (rho > 0 ? " 양의 관계" : " 음의 관계")}</em></div>${
+    tiers.map(x => chip(`경쟁률 ${x.t} 1/3`, x.med, `${fx(x.lo)}~${fx(x.hi)}:1 · 갭상승 ${x.g.filter(s => s.openVsOffer > 0).length}/${x.g.length}`)).join("")}</div>`;
 
   // 공모가 밴드 위치별 (밴드를 입력한 종목만)
   const bandItems = items.filter(s => s.bandPos);
-  const bandSum = bandItems.length >= CMP_MIN_N ? `<div class="tr-sum three" style="margin-top:6px">${["상단 이상", "밴드 안", "하단 미만"].map(p => {
-    const g = bandItems.filter(s => s.bandPos === p); return chip(`공모가 ${p} · 시초 중앙값`, g.length ? median(g.map(s => s.openVsOffer)) : null, `${g.length}종목${g.length ? ` · 경쟁률 중앙값 ${fx(median(g.map(s => s[key])))}:1` : ""}`); }).join("")}</div>` : "";
+  const bandSum = bandItems.length >= CMP_MIN_N ? `<div class="tr-sum three">${["상단 이상", "밴드 안", "하단 미만"].map(p => {
+    const g = bandItems.filter(s => s.bandPos === p); return chip(`공모가 ${p}`, g.length ? median(g.map(s => s.openVsOffer)) : null, `${g.length}종목${g.length ? ` · 중앙 ${fx(median(g.map(s => s[key])))}:1` : ""}`); }).join("")}</div>` : "";
 
   // 산점도: 가로는 경쟁률(로그), 세로는 공모가 대비 시가 %
-  const W = 720, H = 236, padL = 48, padR = 16, top = 16, bot = 34, f = v => v.toFixed(1);
+  const W = 600, H = 210, padL = 48, padR = 16, top = 16, bot = 34, f = v => v.toFixed(1);
   const lx0 = Math.log10(Math.min(...xs) * 0.75), lx1 = Math.log10(Math.max(...xs) * 1.35);
   const X = v => padL + (Math.log10(v) - lx0) / (lx1 - lx0) * (W - padL - padR);
   const yMin = Math.min(...ys), yMax = Math.max(...ys), ystep = (yMax - Math.min(yMin, 0)) > 260 ? 100 : 50;
@@ -1132,13 +1142,11 @@ function renderCompare(list) {
     `<line class="tier" x1="${f(x0)}" x2="${f(x1)}" y1="${f(Y(x.med))}" y2="${f(Y(x.med))}"/><text class="tierv" x="${f((x0 + x1) / 2)}" y="${f(Y(x.med) - 6)}" text-anchor="middle">${pct(x.med).replace(".0", "")}</text>`; }).join("");
   const dots = items.map(s => { const v = s.openVsOffer, c = v > 0 ? "up" : v < 0 ? "down" : "flat";
     return `<circle class="cdot chit ${c}${s.bandPos && s.bandPos !== "상단 이상" ? " ring" : ""}" cx="${f(X(s[key]))}" cy="${f(Y(v))}" r="5" data-ct-name="${attr(s.name)}" data-ct-meta="${s.listed} 상장 · ${kindName} ${fx(s[key])}:1${s.bandPos ? " · 공모가 " + s.bandPos : ""}" data-ct-val="공모가 대비 시가 ${pct(v)}" data-ct-cls="${c}"/>`; }).join("");
-  box.innerHTML = head + `<div class="ch-legend"><span><i class="lg dot"></i>시가가 공모가보다 높게 출발</span><span><i class="lg dot down"></i>낮게 출발</span>${
-    bandItems.length ? `<span><i class="lg ring"></i>점선 테두리: 공모가가 밴드 상단 미만</span>` : ""}<span><i></i>구간별 중앙값</span></div>
-    <div class="chart-wrap"><svg class="chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${kindName}와 공모가 대비 시가의 산점도">
+  box.innerHTML = head + `<div class="ch-legend"><span><i class="lg dot"></i>갭상승</span><span><i class="lg dot down"></i>갭하락</span>${
+    bandItems.length ? `<span><i class="lg ring"></i>밴드 상단 미만 확정</span>` : ""}<span><i></i>구간 중앙값</span><span style="color:var(--faint)">세로: 공모가 대비 시가 · 가로: ${kindName}(로그)</span></div>
+    <div class="cm-grid"><div class="chart-wrap"><svg class="chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${kindName}와 공모가 대비 시가의 산점도">
       ${grid}${seps}${tierBars}${dots}
-      <text class="dl" x="${W - padR}" y="${H - 3}" text-anchor="end">${kindName} (배 · 로그 눈금) →</text>
-    </svg></div>` + sum + bandSum +
-    `<p class="cm-note"><b>경향이지 인과는 아닙니다.</b> 경쟁률이 높은 종목은 대체로 공모가를 밴드 상단 이상으로 확정했고, 그만큼 시초가도 높게 출발했습니다. 표본이 적은 만큼 참고용으로 보세요.</p>`;
+    </svg></div><div class="cm-side">${sum}${bandSum}</div></div>`;
 }
 
 // ── 분석 패널: 흐름 차트 · 종목별 분포 · 첫날 마감 구간별 다음날 ─────────────────
