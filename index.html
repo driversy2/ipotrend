@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>IPO Flow · 신규 상장주, 첫 이틀의 흐름과 패턴</title>
-<meta name="theme-color" content="#151516">
+<title>[NB] IPO Flow · 신규 상장주, 첫 이틀의 흐름과 패턴</title>
+<meta name="theme-color" content="#15121c">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2312a150'/%3E%3Cpath d='M7 21l6-7 5 4 8-10' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <meta name="description" content="신규 상장주, 첫 이틀의 흐름에서 패턴을 찾습니다. 상장이 있을 때마다 제가 반복하던 루틴을 이곳에 그대로 옮겼습니다.">
 <meta name="google-adsense-account" content="ca-pub-9851812894836231">
@@ -524,6 +524,48 @@
   .cmpbox .cm-note b { color: var(--muted); font-weight: 600; }
   @media (max-width: 1100px) { .cmpbox .cm-grid { grid-template-columns: 1fr; } .cmpbox .cm-grid .chart-wrap .chart-svg { min-width: 480px; } }
   .ch-legend i.lg.ring { background: none; border: 1.5px dashed var(--muted); }
+/* ===== Neo-brutalism override (remove this block to restore original) ===== */
+:root[data-theme="light"] {
+  --ink:#111; --shadow:#111; --bg:#fff6dc; --surface:#fff; --surface-2:#fffaeb; --surface-3:#ffe9a8; --line:#111; --line-soft:rgba(17,17,17,.22);
+  --text:#111; --muted:#2b2b2b; --faint:#555; --accent:#ff6b9d; --accent-2:#e84a82; --accent-ink:#111; --accent-text:#b0125a;
+  --up:#e5173f; --down:#1e5bd8; --d2:#6d28d9; --hov:rgba(255,217,61,.35); --pop-shadow:6px 6px 0 #111;
+  --cap-200:#c2185b; --cap-300:#6d3fd0; --cap-400:#9a6a00; --nb-head:#4d9fff; --nb-head-ink:#111; --nb-on-ink:#111;
+  --c1:#fff; --c2:#ff9fc0; --c3:#8cc0ff; --c4:#9be3a8; --c5:#ffe9a8; --nb-d2:#fff1b0; --nb-hover:#ffd93d; --nb-hover-ink:#111;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --ink:#f4ecd8; --shadow:#000; --bg:#15121c; --surface:#211c2b; --surface-2:#2a2436; --surface-3:#3a3149; --line:#f4ecd8; --line-soft:rgba(244,236,216,.2);
+  --text:#f6f0e0; --muted:#d8d0bd; --faint:#a69f8f; --accent:#ff6b9d; --accent-2:#e84a82; --accent-ink:#111; --accent-text:#ff8db5;
+  --up:#ff5a73; --down:#6fa8ff; --d2:#b79bff; --hov:rgba(255,217,61,.14); --pop-shadow:6px 6px 0 #000;
+  --cap-200:#ff7eb6; --cap-300:#b48cff; --cap-400:#ffd93d; --nb-head:#2f6fd8; --nb-head-ink:#fff; --nb-on-ink:#111;
+  --c1:#211c2b; --c2:#4a1f37; --c3:#1c3358; --c4:#1d4a30; --c5:#4a3d12; --nb-d2:#3d3414; --nb-hover:rgba(255,217,61,.2); --nb-hover-ink:var(--text);
+  color-scheme: dark;
+}
+body { background: var(--bg); font-weight: 600; }
+header { background: var(--bg); border-bottom: 3px solid var(--ink); }
+header h1 { font-weight: 900; } header h1 span { background:#ffd93d; border:3px solid var(--ink); box-shadow:3px 3px 0 var(--shadow); padding:0 8px; color:#111; }
+.cards, .table-box, #trendbox, #cmpbox, .top > * { border: 3px solid var(--ink) !important; border-radius: 6px !important; box-shadow: 5px 5px 0 var(--shadow); }
+.cards { gap: 3px; background: var(--ink); overflow: hidden; }
+.cards .c4 { background: var(--c1); } .cards .c4:nth-child(2){ background:var(--c2) } .cards .c4:nth-child(3){ background:var(--c3) }
+.cards .c4:nth-child(4){ background:var(--c4) } .cards .c4:nth-child(5){ background:var(--c5) }
+.cards .c3 { background: var(--surface-2); }
+.cards .c-head { background: var(--surface); border-bottom: 3px solid var(--ink); }
+.cards .c-head, .cards .c-head b { color: var(--text); } .cards .c-head span, .cards .c-head em { color: var(--faint); }
+.seg { border: 3px solid var(--ink); border-radius: 6px; background: var(--surface); box-shadow: 2px 2px 0 var(--shadow); gap: 0; padding: 0; }
+.seg button { border-radius: 0; color: var(--text); font-weight: 800; padding: 3px 11px; } .seg button + button { border-left: 3px solid var(--ink); }
+.seg button[aria-pressed="true"] { background:#ff6b9d; color:#111; }
+.qf-chip { border: 3px solid var(--ink); border-radius: 99px; box-shadow: 2px 2px 0 var(--shadow); font-weight: 800; color: var(--text); }
+.qf-chip:hover { background:#ffd93d; border-color: var(--ink); color:#111; } .qf-chip:hover em { color:#111; }
+.qf-chip[aria-pressed="true"], .qf-chip.on { background:#ff6b9d; color:#111; } .qf-chip[aria-pressed="true"] em, .qf-chip.on em { color:#111; }
+.qf-chip em { color: var(--faint); }
+thead th { background: var(--nb-head); color: var(--nb-head-ink); font-weight: 900; border-bottom: 3px solid var(--ink); }
+thead th small { color: var(--nb-head-ink) !important; opacity: .8; }
+th, td { border-color: var(--line-soft); }
+tbody tr:hover td { background: var(--nb-hover); color: var(--nb-hover-ink); }
+.ctip, .tip { border: 3px solid var(--ink) !important; border-radius: 6px !important; box-shadow: 4px 4px 0 var(--shadow); background: var(--surface); }
+.chart-svg .grid { stroke: var(--ink); stroke-opacity:.35; stroke-dasharray:4 4; }
+.chart-svg .pt { stroke: var(--ink); stroke-width:3; fill:#ff6b9d; } .chart-svg .d2 { fill: var(--nb-d2); stroke: var(--ink); stroke-width:2.5; }
+.chart-svg .val { font-weight: 900; }
 </style>
 </head>
 <body>
