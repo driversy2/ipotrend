@@ -621,8 +621,16 @@ td.compcell.cap-on { background: #ff6b9d; --capc: #111; color: #111; } td.compce
 .vtop { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: var(--muted); white-space: nowrap; margin-right: 6px; }
 .vtop b { background: #ffd93d; color: #111; border: 2px solid var(--ink); padding: 0 7px; font-weight: 900; font-variant-numeric: tabular-nums; box-shadow: 2px 2px 0 var(--shadow); }
 @media (max-width: 760px) { .vtop { display: none; } .vtop-m { display: block !important; } }
-.vtop-m { display: none; text-align: right; font-size: 12px; font-weight: 700; color: var(--muted); margin: 8px 2px -4px; }
-.vtop-m b { background: #ffd93d; color: #111; border: 2px solid var(--ink); padding: 0 7px; font-weight: 900; margin-left: 4px; }
+.vtop-m { display: none; text-align: center; font-size: 12.5px; font-weight: 700; color: var(--muted); margin: 0 auto 12px; line-height: 1.2; }
+.vtop-m b { display: inline-block; background: #ffd93d; color: #111; border: 2px solid var(--ink); padding: 1px 8px; font-weight: 900; margin-left: 6px; box-shadow: 2px 2px 0 var(--shadow); }
+
+@media (max-width: 480px) {
+  .clock i { display: none; } .clock { gap: 4px; } .clock b { font-size: 13px; letter-spacing: 0; } .clock .ktz { font-size: 9px; padding: 0 3px; border-width: 1.5px; }
+  header .brand h1 { white-space: nowrap; } header .bar-right { gap: 6px; } header .brand { gap: 8px; min-width: 0; flex-shrink: 0; }
+}
+@media (max-width: 340px) { header .since { display: none; } header .brand h1 { font-size: 17px; } header .brand h1 span { padding: 0 5px; } header .logo { width: 28px; height: 28px; } header .brand { gap: 6px; } .clock b { font-size: 12px; } .theme-toggle button { padding: 5px 7px; } header .bar-right { gap: 4px; } .bar-in { gap: 6px; } }
+br.mbr { display: none; }
+@media (max-width: 600px) { br.mbr { display: inline; } footer .disclaimer { font-size: clamp(10.5px, 2.95vw, 13px); letter-spacing: -0.02em; } }
 </style>
 </head>
 <body>
@@ -646,7 +654,6 @@ td.compcell.cap-on { background: #ff6b9d; --capc: #111; color: #111; } td.compce
     </div>
 </div></header>
 <div class="wrap">
-<div class="vtop-m" id="visitsM">누적 조회수 <b id="vtotalM">집계 중</b></div>
   <section class="intro">
     <h2 class="lead">신규 상장주, 첫 이틀의 흐름에서 패턴을 찾습니다</h2>
     <p>상장 당일과 다음날의 시가·고가·종가 흐름을 모아 보여줍니다. 최근 10종목 신규주의 분위기를 매매 전에 먼저 확인하세요.</p>
@@ -683,7 +690,8 @@ td.compcell.cap-on { background: #ff6b9d; --capc: #111; color: #111; } td.compce
       <li><a href="privacy.html">개인정보처리방침</a></li>
       <li><a href="terms.html">이용약관</a></li>
     </ul>
-    <p class="disclaimer">본 사이트가 제공하는 시세·지표·차트는 <b>투자 참고용 정보</b>이며, 특정 종목이나 거래에 대한 투자 권유가 아닙니다.<br>모든 투자 판단과 그 결과의 책임은 이용자 본인에게 있으며, 실제 거래 시에는 반드시 증권사의 정식 시세를 확인하시기 바랍니다.<br>시세는 지연되거나 오류가 있을 수 있습니다.</p>
+    <p class="disclaimer">본 사이트가 제공하는 시세·지표·차트는 <b>투자 참고용 정보</b>이며,<br class="mbr"> 특정 종목이나 거래에 대한 투자 권유가 아닙니다.<br>모든 투자 판단과 그 결과의 책임은 이용자 본인에게 있으며,<br class="mbr"> 실제 거래 시에는 반드시 증권사의 정식 시세를 확인하시기 바랍니다.<br>시세는 지연되거나 오류가 있을 수 있습니다.</p>
+    <p class="vtop-m" id="visitsM">누적 조회수 <b id="vtotalM">집계 중</b></p>
     <p class="site">ipoflow.kr — 코스피 코스닥 신규주 첫 이틀 흐름</p>
   </footer>
 </div>
