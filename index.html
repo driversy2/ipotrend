@@ -304,6 +304,8 @@
   footer .links a { color: var(--muted); text-decoration: none; }
   footer .links a:hover { color: var(--text); }
   footer .site { margin-bottom: 0; color: var(--faint); }
+  footer .visits { font-weight: 700; color: var(--muted); }
+  footer .visits b { background: #ffd93d; color: #111; border: 2px solid var(--ink); padding: 0 8px; margin-left: 6px; box-shadow: 2px 2px 0 var(--shadow); font-variant-numeric: tabular-nums; font-weight: 900; }
   .empty { text-align: center !important; color: var(--muted); padding: 36px 12px; }
 
   /* 모바일: 표 대신 카드 목록 */
@@ -673,6 +675,7 @@ td.compcell.cap-on { background: #ff6b9d; --capc: #111; color: #111; } td.compce
       <li><a href="terms.html">이용약관</a></li>
     </ul>
     <p class="disclaimer">본 사이트가 제공하는 시세·지표·차트는 <b>투자 참고용 정보</b>이며, 특정 종목이나 거래에 대한 투자 권유가 아닙니다. 모든 투자 판단과 그 결과의 책임은 이용자 본인에게 있으며, 실제 거래 시에는 반드시 증권사의 정식 시세를 확인하시기 바랍니다. 시세는 지연되거나 오류가 있을 수 있습니다.</p>
+    <p class="visits" id="visits" hidden>누적 조회수 <b id="vtotal">-</b></p>
     <p class="site">ipoflow.kr — 코스피 코스닥 신규주 첫 이틀 흐름</p>
   </footer>
 </div>
@@ -681,6 +684,11 @@ td.compcell.cap-on { background: #ff6b9d; --capc: #111; color: #111; } td.compce
 <div class="ctip" id="ctip" role="tooltip" hidden></div>
 <div class="pop" id="pop" role="dialog" aria-label="열 정렬과 필터" hidden></div>
 
+<script data-goatcounter="https://leeminwon.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<script>
+// 누적 조회수 (GoatCounter 공개 카운터). 불러오지 못하면 표시하지 않습니다.
+fetch("https://leeminwon.goatcounter.com/counter/TOTAL.json").then(r => r.ok ? r.json() : Promise.reject()).then(d => { if (d && d.count) { document.getElementById("vtotal").textContent = d.count; document.getElementById("visits").hidden = false; } }).catch(() => {});
+</script>
 <script src="data/ipo.js"></script>
 <script>
 // ── 설정 ─────────────────────────────────────────────────────────────
