@@ -664,7 +664,7 @@ br.mbr { display: none; }
 
   <section class="brief" id="brief" aria-live="polite"></section>
 
-  <section class="chartbox cmpbox" id="cmpbox" aria-label="청약경쟁률과 시초가의 관계"></section>
+  <section class="chartbox cmpbox" id="cmpbox" aria-label="청약경쟁률과 상장일 주가의 관계"></section>
 
   <div class="top">
     <section class="cards" id="cards" aria-label="조건에 맞는 종목의 요약"></section>
@@ -1240,14 +1240,14 @@ function cmpPane(list, kind) {
   const key = kind === "inst" ? "compInst" : "compGen", kindName = kind === "inst" ? "기관경쟁률" : "일반청약경쟁률";
   const all = ALL.filter(s => !s.upcoming && s[key] != null && s.openVsOffer != null), grp = isGrouped();
   const items = list.filter(s => !s.upcoming && s[key] != null && s.openVsOffer != null && s[key] > 0);
-  const head = `<div class="ch-head"><div class="ch-t"><b>청약경쟁률과 시초가</b><span class="cm-kind">${kind === "inst" ? "기관" : "일반청약"}</span><span class="basis-badge">상장 ${items.length}종목</span><span>${nNote(items.length, all.length, grp)}</span></div></div>`;
+  const head = `<div class="ch-head"><div class="ch-t"><b>청약경쟁률과 상장일 주가</b><span class="cm-kind">${kind === "inst" ? "기관" : "일반청약"}</span><span class="basis-badge">상장 ${items.length}종목</span><span>${nNote(items.length, all.length, grp)}</span></div></div>`;
   if (items.length < CMP_MIN_N) { return head + `<div class="ch-empty">경쟁률이 입력된 상장 종목이 ${CMP_MIN_N}개 미만이라 그리지 않습니다.</div>`; }
 
   const xs = items.map(s => s[key]), ys = items.map(s => s.openVsOffer), rho = spearman(xs, ys);
   const strength = r => r == null ? "-" : Math.abs(r) >= 0.6 ? "강한" : Math.abs(r) >= 0.3 ? "뚜렷한" : "약한";
   const fx = v => v >= 100 ? Math.round(v).toLocaleString("ko-KR") : v >= 10 ? v.toFixed(0) : v.toFixed(1);
   const pv = rho == null ? null : corrP(rho, items.length), sig = pv != null && pv < 0.05;
-  const sum = `<div class="cm-sig"><div><small>순위 상관 ρ</small><b>${rho == null ? "-" : (rho > 0 ? "+" : "") + rho.toFixed(2)}</b><em>${rho == null ? "" : strength(rho) + (rho > 0 ? " 양의 관계" : " 음의 관계")}</em></div>
+  const sum = `<div class="cm-sig"><div><small>상관 ρ · 시초가</small><b>${rho == null ? "-" : (rho > 0 ? "+" : "") + rho.toFixed(2)}</b><em>${rho == null ? "" : strength(rho) + (rho > 0 ? " 양의 관계" : " 음의 관계")}</em></div>
     <div><small>p값</small><b>${pv == null ? "-" : pv < 0.001 ? "&lt;0.001" : pv.toFixed(3)}</b><em>n = ${items.length}</em></div>
     <div class="${sig ? "ok" : "no"}"><small>통계적 유의성</small><b>${sig ? "유의함" : "유의하지 않음"}</b><em>p &lt; 0.05 기준</em></div></div>`;
 
