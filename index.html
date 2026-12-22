@@ -12,7 +12,9 @@
   // 저장된 테마가 있으면 화면이 그려지기 전에 적용 (기본은 다크)
   try { if (localStorage.getItem("ipotrend-theme") === "light") document.documentElement.dataset.theme = "light"; } catch (e) {}
 </script>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
     /* 다크(기본): 무채색 블랙 + 얇은 격자선, 대표색은 그린 (상승 빨강·하락 파랑과 겹치지 않는다) */
@@ -33,7 +35,7 @@
   * { box-sizing: border-box; }
   body {
     margin: 0; color: var(--text); background: var(--bg);
-    font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont,
+    font-family: "IBM Plex Sans KR", -apple-system, BlinkMacSystemFont,
       "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
     font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased;
     transition: background .2s, color .2s;
