@@ -274,6 +274,7 @@
   tr.upcoming td.up-note .k { color: var(--accent-text); }
   td.up-note { text-align: left; white-space: normal; color: var(--muted); font-size: 12.5px; line-height: 1.5; }
   td.up-note .k { display: inline-block; margin-right: 10px; color: var(--text); font-weight: 600; white-space: nowrap; }
+  td.up-note .k.bp { margin-left: -4px; padding: 0 7px; border: 2px solid var(--ink, currentColor); background: #ffd93d; color: #111; font-size: 11.5px; font-weight: 800; }
   td.flow { padding: 3px 4px; text-align: center; }
   td.flow svg { display: block; width: 100%; height: auto; max-height: 64px; }
   .up { color: var(--up); } .down { color: var(--down); } .flat { color: var(--muted); }
@@ -1392,7 +1393,7 @@ function renderBody(list) {
     ${s.upcoming ? `<td class="flow">${spark(s, 250, 62)}</td>` : `<td class="flow has-tip"${storyAttr(s)}>${spark(s, 250, 62)}</td>`}`;
   document.querySelector("#stocks tbody").innerHTML = sorted.map(s => s.upcoming
     ? `<tr class="upcoming">${head(s)}
-        <td class="up-note d1-start" colspan="8"><span class="k">공모가 ${won(s.offer)}원</span>상장 대기 중 · 상장 후 가격이 입력되면 흐름이 표시됩니다.</td></tr>`
+        <td class="up-note d1-start" colspan="8"><span class="k">공모가 ${won(s.offer)}원</span>${s.bandPos ? `<span class="k bp">${s.offer >= s.bandHigh ? "밴드 상단" : s.offer < s.bandLow ? "밴드 하단 미만" : s.offer === s.bandLow ? "밴드 하단" : "밴드 내"}</span>` : ""}상장 대기 중 · 상장 후 가격이 입력되면 흐름이 표시됩니다.</td></tr>`
     : `<tr>${head(s)}
     ${cell(s.open1, s.openVsOffer, 100, "d1-start")}${highCell(s.high1, s.highVsOpen, 30)}${time(s.highTime1)}${cell(s.close1, s.closeVsOffer, 100)}
     ${cell(s.open2, s.open2VsClose1, 15, "d2-start")}${highCell(s.high2, s.high2VsOpen2, 15)}${time(s.highTime2)}${cell(s.close2, s.close2VsClose1, 15)}
