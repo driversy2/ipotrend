@@ -582,13 +582,26 @@ tbody tr:hover td { background: var(--nb-hover); color: var(--nb-hover-ink); }
 .bar::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 2px), var(--ink) calc(10% - 2px) 10%); opacity: .5; }
 td.cap-on .bar { background: var(--surface); } td.cap-on .bar b { background: var(--capc); }
 td.compcell .bar { max-width: 84px; }
-.donut { filter: drop-shadow(2px 2px 0 var(--shadow)); width: clamp(44px, 3.8vw, 54px); }
-.donut circle { stroke-width: 8; } .donut .trk { stroke: var(--surface); } .donut .arc { stroke: var(--faint); stroke-linecap: butt; }
-.donut.on .trk { stroke: var(--surface); } .donut.on .arc { stroke: #ff6b9d; } .donut.on .pill { fill: transparent; } .donut text { font-weight: 900; }
+.donut { width: clamp(44px, 3.8vw, 54px); overflow: visible; }
+.donut circle { stroke-width: 7; filter: drop-shadow(2px 2px 0 var(--shadow)); } .donut .trk { stroke: var(--surface); } .donut .arc { stroke: var(--faint); stroke-linecap: butt; }
+.donut.on .trk { stroke: var(--surface); } .donut.on .arc { stroke: #ff6b9d; } .donut.on .pill { fill: transparent; } .donut text { font-weight: 800; font-size: 9.5px; filter: none; paint-order: normal; stroke: none; }
 td.compcell .capv i { opacity: 1; background: var(--ink); color: var(--bg); padding: 1px 5px; font-size: .5em; vertical-align: .55em; margin-left: 4px; font-weight: 800; }
 .capu.sw { font: inherit; font-size: 11px; font-weight: 900; color: #111; background: #4d9fff; border: 2px solid var(--ink); padding: 0 6px; margin-top: 3px; cursor: pointer; box-shadow: 2px 2px 0 var(--shadow); }
 .capu.sw:active { transform: translate(2px, 2px); box-shadow: none; }
 td.compcell.cap-on { background: #ff6b9d; --capc: #111; color: #111; } td.compcell.cap-on .capv, td.compcell.cap-on .capv i { color: #111; } td.compcell.cap-on .capv i { background: #111; color: #ff6b9d; }
+
+/* ===== 청약경쟁률 패널: 데스크톱은 일반/기관 2박스, 모바일은 토글 ===== */
+.cm-two { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.cm-pane { min-width: 0; display: none; } .cm-pane.cur { display: block; }
+.cm-tabs { display: flex; justify-content: flex-end; margin: 0 0 6px; }
+.cm-kind { background: #ffd93d; color: #111 !important; border: 2px solid var(--ink); padding: 0 8px; font-weight: 900; font-size: 12px !important; box-shadow: 2px 2px 0 var(--shadow); }
+@media (min-width: 1101px) {
+  #cmpbox.chartbox { border: 0 !important; box-shadow: none !important; background: transparent !important; padding: 0 !important; }
+  .cm-tabs { display: none; }
+  .cm-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cm-pane, .cm-pane.cur { display: block; background: var(--surface); border: 3px solid var(--ink); border-radius: 6px; box-shadow: 5px 5px 0 var(--shadow); padding: 12px 16px 12px; }
+  .cm-pane .ch-legend { flex-wrap: wrap; }
+}
 </style>
 </head>
 <body>
@@ -1185,14 +1198,12 @@ function corrP(r, n) {   // 상관계수의 양측 p값 (t 근사)
   const a = df / 2, b = 0.5, bt = Math.exp(lg(a + b) - lg(a) - lg(b) + a * Math.log(x) + b * Math.log(1 - x));
   return Math.min(1, x < (a + 1) / (a + b + 2) ? bt * cf(a, b, x) / a : 1 - bt * cf(b, a, 1 - x) / b);
 }
-function renderCompare(list) {
-  const box = document.getElementById("cmpbox"); if (!box) return;
-  const key = state.cmp === "inst" ? "compInst" : "compGen", kindName = state.cmp === "inst" ? "기관경쟁률" : "일반청약경쟁률";
+function cmpPane(list, kind) {
+  const key = kind === "inst" ? "compInst" : "compGen", kindName = kind === "inst" ? "기관경쟁률" : "일반청약경쟁률";
   const all = ALL.filter(s => !s.upcoming && s[key] != null && s.openVsOffer != null), grp = isGrouped();
   const items = list.filter(s => !s.upcoming && s[key] != null && s.openVsOffer != null && s[key] > 0);
-  const head = `<div class="ch-head"><div class="ch-t"><b>청약경쟁률과 시초가</b><span class="basis-badge">상장 ${items.length}종목</span><span>${nNote(items.length, all.length, grp)}</span></div>${
-    seg("cmp", state.cmp, CMP_KINDS)}</div>`;
-  if (items.length < CMP_MIN_N) { box.innerHTML = head + `<div class="ch-empty">경쟁률이 입력된 상장 종목이 ${CMP_MIN_N}개 미만이라 그리지 않습니다.</div>`; return; }
+  const head = `<div class="ch-head"><div class="ch-t"><b>청약경쟁률과 시초가</b><span class="cm-kind">${kind === "inst" ? "기관" : "일반청약"}</span><span class="basis-badge">상장 ${items.length}종목</span><span>${nNote(items.length, all.length, grp)}</span></div></div>`;
+  if (items.length < CMP_MIN_N) { return head + `<div class="ch-empty">경쟁률이 입력된 상장 종목이 ${CMP_MIN_N}개 미만이라 그리지 않습니다.</div>`; }
 
   const xs = items.map(s => s[key]), ys = items.map(s => s.openVsOffer), rho = spearman(xs, ys);
   const strength = r => r == null ? "-" : Math.abs(r) >= 0.6 ? "강한" : Math.abs(r) >= 0.3 ? "뚜렷한" : "약한";
@@ -1215,11 +1226,17 @@ function renderCompare(list) {
     xt.map(v => `<line class="grid" x1="${f(X(v))}" x2="${f(X(v))}" y1="${top - 2}" y2="${H - bot}" opacity=".45"/><text class="ax" x="${f(X(v))}" y="${H - 16}" text-anchor="middle">${fx(v)}</text>`).join("");
   const dots = items.map(s => { const v = s.openVsOffer, c = v > 0 ? "up" : v < 0 ? "down" : "flat";
     return `<circle class="cdot chit ${c}${s.bandPos && s.bandPos !== "상단 이상" ? " ring" : ""}" cx="${f(X(s[key]))}" cy="${f(Y(v))}" r="5" data-ct-name="${attr(s.name)}" data-ct-meta="${s.listed} 상장 · ${kindName} ${fx(s[key])}:1${s.bandPos ? " · 공모가 " + s.bandPos : ""}" data-ct-val="공모가 대비 시가 ${pct(v)}" data-ct-cls="${c}"/>`; }).join("");
-  box.innerHTML = head + `<div class="ch-legend"><span><i class="lg dot"></i>갭상승</span><span><i class="lg dot down"></i>갭하락</span>${
+  return head + `<div class="ch-legend"><span><i class="lg dot"></i>갭상승</span><span><i class="lg dot down"></i>갭하락</span>${
     items.some(s => s.bandPos && s.bandPos !== "상단 이상") ? `<span><i class="lg ring"></i>밴드 상단 미만 확정</span>` : ""}<span style="color:var(--faint)">세로: 공모가 대비 시가 · 가로: ${kindName}(로그)</span></div>
     <div class="cm-grid"><div class="chart-wrap"><svg class="chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${kindName}와 공모가 대비 시가의 산점도">
       ${grid}${dots}
     </svg></div>${sum}</div>`;
+}
+
+function renderCompare(list) {
+  const box = document.getElementById("cmpbox"); if (!box) return;
+  const pane = k => `<section class="cm-pane${state.cmp === k ? " cur" : ""}">${cmpPane(list, k)}</section>`;
+  box.innerHTML = `<div class="cm-tabs">${seg("cmp", state.cmp, CMP_KINDS)}</div><div class="cm-two">${pane("gen")}${pane("inst")}</div>`;
 }
 
 // ── 분석 패널: 흐름 차트 · 종목별 분포 · 첫날 마감 구간별 다음날 ─────────────────
