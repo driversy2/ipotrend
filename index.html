@@ -583,8 +583,8 @@ tbody tr:hover td { background: var(--nb-hover); color: var(--nb-hover-ink); }
 td.cap-on .bar { background: var(--surface); } td.cap-on .bar b { background: var(--capc); }
 td.compcell .bar { max-width: 84px; }
 .donut { width: clamp(44px, 3.8vw, 54px); overflow: visible; }
-.donut circle { stroke-width: 7; filter: drop-shadow(2px 2px 0 var(--shadow)); } .donut .trk { stroke: var(--surface); } .donut .arc { stroke: var(--faint); stroke-linecap: butt; }
-.donut.on .trk { stroke: var(--surface); } .donut.on .arc { stroke: #ff6b9d; } .donut.on .pill { fill: transparent; } .donut text { font-weight: 800; font-size: 9.5px; filter: none; paint-order: normal; stroke: none; }
+.donut circle { stroke-width: 5; filter: drop-shadow(1.2px 0 0 var(--ink)) drop-shadow(-1.2px 0 0 var(--ink)) drop-shadow(0 1.2px 0 var(--ink)) drop-shadow(0 -1.2px 0 var(--ink)); } .donut .trk { stroke: var(--surface); } .donut .arc { stroke: var(--faint); stroke-linecap: butt; }
+.donut.on .trk { stroke: var(--surface); } .donut.on .arc { stroke: #ff6b9d; } .donut.on .pill { fill: transparent; } .donut text { font-weight: 900; font-size: 9px; filter: none; paint-order: normal; stroke: none; }
 td.compcell .capv i { opacity: 1; background: var(--ink); color: var(--bg); padding: 1px 5px; font-size: .5em; vertical-align: .55em; margin-left: 4px; font-weight: 800; }
 .capu.sw { font: inherit; font-size: 11px; font-weight: 900; color: #111; background: #4d9fff; border: 2px solid var(--ink); padding: 0 6px; margin-top: 3px; cursor: pointer; box-shadow: 2px 2px 0 var(--shadow); }
 .capu.sw:active { transform: translate(2px, 2px); box-shadow: none; }
@@ -602,6 +602,16 @@ td.compcell.cap-on { background: #ff6b9d; --capc: #111; color: #111; } td.compce
   .cm-pane, .cm-pane.cur { display: block; background: var(--surface); border: 3px solid var(--ink); border-radius: 6px; box-shadow: 5px 5px 0 var(--shadow); padding: 12px 16px 12px; }
   .cm-pane .ch-legend { flex-wrap: wrap; }
 }
+
+.cm-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 8px; }
+.cm-tabs { margin: 0; }
+.carr { stroke-width: 1.8; opacity: .85; } .carr.up { stroke: var(--up); } .carr.down { stroke: var(--down); }
+.ah.up { fill: var(--up); } .ah.down { fill: var(--down); }
+.arrlg { font-weight: 800; color: var(--text) !important; }
+
+/* 흐름 미니차트 D-Day / D+1 태그 가독성 */
+.spark .tag rect { fill: #fff1b0; stroke: var(--ink); stroke-width: 1.5; } .spark .day2tag rect { fill: #ffd93d; stroke: var(--ink); stroke-width: 1.5; }
+.spark .tag text, .spark .day2tag text { fill: #111; font-weight: 900; }
 </style>
 </head>
 <body>
@@ -803,6 +813,7 @@ function toStock(r) {
   s.openVsOffer = chg(s.open1, s.offer);       // 상장일 시가: 공모가 대비
   s.highVsOpen = chg(s.high1, s.open1);        // 상장일 고가: 시가 대비
   s.closeVsOffer = chg(s.close1, s.offer);     // 상장일 종가: 공모가 대비
+  s.highVsOffer = chg(s.high1, s.offer);       // 상장일 고가: 공모가 대비 (경쟁률 차트 화살표용)
   s.closeVsOpen = chg(s.close1, s.open1);      // 상장일 종가: 시가 대비 (요약용)
   s.open2VsClose1 = chg(s.open2, s.close1);    // 다음날 시가: 전일 종가 대비
   s.high2VsOpen2 = chg(s.high2, s.open2);      // 다음날 고가: 그날 시가 대비
@@ -971,7 +982,7 @@ function spark(s, W = 220, H = 68, fs = 10) {
 
 // ── 상태 ─────────────────────────────────────────────────────────────
 // filters[열 key] = { preset: 조건 번호|null, min, max, off: 제외한 값 Set }
-const state = { filters: {}, sort: "listed", dir: -1, open: null, openCards: new Set(), trend: "openVsOffer", view: "full", cmp: "gen" };   // openCards: 모바일에서 펼쳐 둔 카드
+const state = { filters: {}, sort: "listed", dir: -1, open: null, openCards: new Set(), trend: "openVsOffer", view: "full", cmp: "gen", carr: "off" };   // openCards: 모바일에서 펼쳐 둔 카드
 let ALL = [];
 const filterOf = key => state.filters[key] || (state.filters[key] = { preset: null, min: null, max: null, off: new Set() });
 const isActive = f => !!f && (f.preset != null || f.min != null || f.max != null || f.off.size > 0);
@@ -1217,26 +1228,32 @@ function cmpPane(list, kind) {
   const W = 600, H = 210, padL = 48, padR = 16, top = 16, bot = 34, f = v => v.toFixed(1);
   const lx0 = Math.log10(Math.min(...xs) * 0.75), lx1 = Math.log10(Math.max(...xs) * 1.35);
   const X = v => padL + (Math.log10(v) - lx0) / (lx1 - lx0) * (W - padL - padR);
-  const yMin = Math.min(...ys), yMax = Math.max(...ys), ystep = (yMax - Math.min(yMin, 0)) > 260 ? 100 : 50;
+  const endKey = state.carr === "high" ? "highVsOffer" : state.carr === "close" ? "closeVsOffer" : null;
+  const ends = endKey ? items.filter(s => s[endKey] != null) : [];
+  const allY = ys.concat(ends.map(s => s[endKey]));
+  const yMin = Math.min(...allY), yMax = Math.max(...allY), ystep = (yMax - Math.min(yMin, 0)) > 260 ? 100 : 50;
   const lo = Math.max(-100, Math.floor((Math.min(yMin, 0) - 5) / ystep) * ystep), hi = Math.ceil((yMax + 5) / ystep) * ystep;
   const Y = v => H - bot - (v - lo) / (hi - lo) * (H - top - bot);
   const xt = []; for (let e = Math.floor(lx0); e <= Math.ceil(lx1); e++) [1, 2, 5].forEach(m => { const v = m * Math.pow(10, e); if (Math.log10(v) >= lx0 && Math.log10(v) <= lx1) xt.push(v); });
   const yt = []; for (let t = lo; t <= hi + 1e-9; t += ystep) yt.push(t);
   const grid = yt.map(t => `<line class="${t === 0 ? "zero0" : "grid"}" x1="${padL}" x2="${W - padR}" y1="${f(Y(t))}" y2="${f(Y(t))}"/><text class="ax" x="${padL - 6}" y="${f(Y(t) + 4)}" text-anchor="end">${t > 0 ? "+" : ""}${t}%</text>`).join("") +
     xt.map(v => `<line class="grid" x1="${f(X(v))}" x2="${f(X(v))}" y1="${top - 2}" y2="${H - bot}" opacity=".45"/><text class="ax" x="${f(X(v))}" y="${H - 16}" text-anchor="middle">${fx(v)}</text>`).join("");
+  const arrows = ends.map(s => { const v0 = s.openVsOffer, v1 = s[endKey], c = v1 >= v0 ? "up" : "down", x = f(X(s[key]));
+    return Math.abs(v1 - v0) < 0.5 ? "" : `<line class="carr ${c}" x1="${x}" x2="${x}" y1="${f(Y(v0))}" y2="${f(Y(v1) + (v1 >= v0 ? 4 : -4))}" marker-end="url(#ah-${c}-${kind})"/>`; }).join("");
+  const defs = endKey ? ["up", "down"].map(c => `<marker id="ah-${c}-${kind}" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="ah ${c}" d="M0 0 L8 4 L0 8 Z"/></marker>`).join("") : "";
   const dots = items.map(s => { const v = s.openVsOffer, c = v > 0 ? "up" : v < 0 ? "down" : "flat";
     return `<circle class="cdot chit ${c}${s.bandPos && s.bandPos !== "상단 이상" ? " ring" : ""}" cx="${f(X(s[key]))}" cy="${f(Y(v))}" r="5" data-ct-name="${attr(s.name)}" data-ct-meta="${s.listed} 상장 · ${kindName} ${fx(s[key])}:1${s.bandPos ? " · 공모가 " + s.bandPos : ""}" data-ct-val="공모가 대비 시가 ${pct(v)}" data-ct-cls="${c}"/>`; }).join("");
-  return head + `<div class="ch-legend"><span><i class="lg dot"></i>갭상승</span><span><i class="lg dot down"></i>갭하락</span>${
+  return head + `<div class="ch-legend"><span><i class="lg dot"></i>갭상승</span><span><i class="lg dot down"></i>갭하락</span>${endKey ? `<span class="arrlg">↑↓ 시가 → ${state.carr === "high" ? "고가" : "종가"}</span>` : ""}${
     items.some(s => s.bandPos && s.bandPos !== "상단 이상") ? `<span><i class="lg ring"></i>밴드 상단 미만 확정</span>` : ""}<span style="color:var(--faint)">세로: 공모가 대비 시가 · 가로: ${kindName}(로그)</span></div>
     <div class="cm-grid"><div class="chart-wrap"><svg class="chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${kindName}와 공모가 대비 시가의 산점도">
-      ${grid}${dots}
+      <defs>${defs}</defs>${grid}${arrows}${dots}
     </svg></div>${sum}</div>`;
 }
 
 function renderCompare(list) {
   const box = document.getElementById("cmpbox"); if (!box) return;
   const pane = k => `<section class="cm-pane${state.cmp === k ? " cur" : ""}">${cmpPane(list, k)}</section>`;
-  box.innerHTML = `<div class="cm-tabs">${seg("cmp", state.cmp, CMP_KINDS)}</div><div class="cm-two">${pane("gen")}${pane("inst")}</div>`;
+  box.innerHTML = `<div class="cm-bar">${seg("carr", state.carr, [["off", "시가만"], ["high", "시가→고가"], ["close", "시가→종가"]])}<div class="cm-tabs">${seg("cmp", state.cmp, CMP_KINDS)}</div></div><div class="cm-two">${pane("gen")}${pane("inst")}</div>`;
 }
 
 // ── 분석 패널: 흐름 차트 · 종목별 분포 · 첫날 마감 구간별 다음날 ─────────────────
@@ -1604,6 +1621,7 @@ if (typeof document !== "undefined") {
   const setCmp = e => { const b = e.target.closest("[data-cmp]"); if (!b || state.cmp === b.dataset.cmp) return; closePop(); state.cmp = b.dataset.cmp; delete state.filters.comp; if (state.sort === "comp") { state.sort = "listed"; state.dir = -1; }
     document.querySelectorAll("#stocks th .mini-seg button").forEach(x => x.setAttribute("aria-pressed", x.dataset.cmp === state.cmp)); render(); };
   document.getElementById("cmpbox").addEventListener("click", setCmp);
+  document.getElementById("cmpbox").addEventListener("click", e => { const b = e.target.closest("[data-carr]"); if (b && state.carr !== b.dataset.carr) { state.carr = b.dataset.carr; render(); } });
   document.querySelector("#stocks tbody").addEventListener("click", setCmp);
   document.getElementById("qf-chips").addEventListener("click", e => { const b = e.target.closest("[data-qf]"); if (!b) return; closePop(); quickToggle(QUICK_FILTERS[Number(b.dataset.qf)]); render(); });
   document.getElementById("viewseg").addEventListener("click", e => { const b = e.target.closest("[data-view]"); if (!b) return; closePop(); state.view = b.dataset.view;
