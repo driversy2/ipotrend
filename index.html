@@ -169,7 +169,7 @@
   /* 표: 가로세로 얇은 격자선 */
   .table-box { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
   /* 열 폭을 비율로 고정해 표가 늘 화면 폭에 맞는다 (가로 스크롤은 1240px 보다 좁을 때만). 글자는 화면 폭에 따라 조금씩 줄어든다 */
-  table { border-collapse: separate; border-spacing: 0; width: 100%; min-width: 1420px; table-layout: fixed; }
+  table { border-collapse: separate; border-spacing: 0; width: 100%; min-width: 1540px; table-layout: fixed; }
   th, td { padding: 5px 6px; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; border-right: 1px solid var(--line);
     overflow: hidden; text-overflow: ellipsis; }
   th { white-space: normal; word-break: keep-all; }
@@ -262,6 +262,16 @@
   .tip[hidden] { display: none; }
   .tip b { display: block; margin-bottom: 4px; color: var(--text); font-size: 13.5px; }
   .tip span { display: block; white-space: pre-line; }
+  .ptype { display: inline-block; padding: 0 6px; border: 2px solid var(--ink, currentColor); font-size: 11px; font-weight: 800; line-height: 1.5; white-space: nowrap; color: #111; }
+  .ptype i { font-style: normal; font-size: 12.5px; }
+  .t-go { background: #ff8fa3; } .t-step { background: #ffc078; } .t-dip { background: #8ce99a; } .t-deep { background: #b197fc; } .t-fail { background: #a5d8ff; }
+  td.dipcell .ptype { margin-top: 3px; padding: 0 3px; }
+  td.dipcell .pct { display: block; }
+  .mix { display: grid; gap: 6px; margin-top: 8px; }
+  .mixrow { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; font-size: 12.5px; }
+  .mixrow b { min-width: 74px; } .mixrow em { font-style: normal; color: var(--faint); font-size: 11.5px; }
+  @media (max-width: 760px) { #trendbox .ch-head .seg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; } }
+  mark.kw { padding: 0 2px; background: #ffd93d; color: #111; font-weight: 800; }
   th.has-tip, td.has-tip { cursor: help; }
   /* 상장 예정 종목: 옅은 빨강 바탕 + 왼쪽 빨간 선 + 빨간 꼬리표 */
   .up-badge { display: inline-block; margin-left: 8px; padding: 1px 6px; border-radius: 5px; background: var(--accent); color: var(--accent-ink);
@@ -274,6 +284,7 @@
   tr.upcoming td.up-note .k { color: var(--accent-text); }
   td.up-note { text-align: left; white-space: normal; color: var(--muted); font-size: 12.5px; line-height: 1.5; }
   td.up-note .k { display: inline-block; margin-right: 10px; color: var(--text); font-weight: 600; white-space: nowrap; }
+  td .bandtag { display: inline-block; margin-top: 3px; padding: 0 7px; border: 2px solid var(--ink, currentColor); background: #ffd93d; color: #111; font-size: 11.5px; font-weight: 800; line-height: 1.5; white-space: nowrap; }
   td.up-note .k.bp { margin-left: -4px; padding: 0 7px; border: 2px solid var(--ink, currentColor); background: #ffd93d; color: #111; font-size: 11.5px; font-weight: 800; }
   td.flow { padding: 3px 4px; text-align: center; }
   td.flow svg { display: block; width: 100%; height: auto; max-height: 64px; }
@@ -323,6 +334,7 @@
     .mgroup.d1 > span { color: var(--accent-text); } .mgroup.d2 > span { color: var(--d2); }
     .mgroup > div { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
     .mgroup.d1 > div, .mgroup.d2 > div { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .mgroup.d1 > div { grid-template-columns: repeat(3, minmax(0, 1fr)); }   /* 상장일은 5개(눌림 포함)라 3칸씩 */
     .mgroup:first-child > div { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }   /* 기본: 윗줄 3칸 + 아랫줄 2칸 */
     .mgroup:first-child .col-btn { grid-column: span 2; }
     .mbar .col-btn { flex: 1 1 auto; border: 1px solid var(--line); border-radius: 8px; padding: 6px 6px; font-size: 13px; white-space: nowrap; text-align: center; }
@@ -342,6 +354,7 @@
     .mprice .up-badge { margin: 1px 0; font-size: 11.5px; }
     .mcard .tpill { font-size: 12px; gap: 5px; } .mcard .tpill::before { flex-basis: 9px; height: 9px; margin-top: 4px; }
     .mcard .tpill small { display: inline; margin-left: 3px; font-size: 11.5px; }   /* 괄호 안 보충 설명을 테마 옆에 한 줄로 */
+    .minfo .mband { padding: 0 6px; border: 2px solid var(--ink, currentColor); background: #ffd93d; color: #111; font-size: 11px; font-weight: 800; line-height: 1.5; white-space: nowrap; }
     .minfo .mdate { color: var(--faint); font-size: 11.5px; white-space: nowrap; font-variant-numeric: tabular-nums; }
     .minfo .chev { display: inline-block; margin-left: 6px; font-size: 10px; transition: transform .15s; }
     .mcard.open .minfo .chev { transform: rotate(180deg); }
@@ -452,7 +465,7 @@
     .qf-chip { flex: 0 0 auto; }
   }
   /* 다음날(D+1) 열: 회색 투명 박스를 살짝 덮어 상장일과 구분 */
-  #stocks tbody td:nth-child(n+12), #stocks tfoot td:nth-child(n+6), #stocks tr.labels th:nth-child(n+12), #stocks tr.groups th:nth-child(3) { box-shadow: inset 0 0 0 100vmax rgba(128,128,128,.07); }
+  #stocks tbody td:nth-child(n+13), #stocks tfoot td:nth-child(n+7), #stocks tr.labels th:nth-child(n+13), #stocks tr.groups th:nth-child(3) { box-shadow: inset 0 0 0 100vmax rgba(128,128,128,.07); }
   /* 오늘의 요약: 시초 갭 · 시가 돌파 · 다음날 갭 */
   .verdict { margin: 0 0 14px; padding: 12px 16px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
   .verdict .vhead { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; margin-bottom: 10px; }
@@ -503,8 +516,8 @@
   @media (max-width: 480px) { .ch-head .seg { max-width: 100%; } .ch-head .seg button { padding-left: 7px; padding-right: 7px; font-size: 12.5px; white-space: nowrap; } .seg .ar { width: 11px; margin: 0 3px; } }
   /* 표 보기 방식 */
   .view-seg { margin-left: auto; }
-  #stocks.simple { min-width: 980px; }
-  #stocks.simple tbody td:nth-child(n+12):not(.sd2), #stocks.simple tfoot td:nth-child(n+6):not(.sd2), #stocks.simple tr.labels th:nth-child(n+12):not(.sd2) { box-shadow: none; }
+  #stocks.simple { min-width: 1060px; }
+  #stocks.simple tbody td:nth-child(n+13):not(.sd2), #stocks.simple tfoot td:nth-child(n+7):not(.sd2), #stocks.simple tr.labels th:nth-child(n+13):not(.sd2) { box-shadow: none; }
   #stocks.simple .sd2 { box-shadow: inset 0 0 0 100vmax rgba(128,128,128,.07); }
   @media (max-width: 760px) { .view-seg { display: none; } }
   /* 청약경쟁률 · 시초가 관계 패널 */
@@ -682,7 +695,7 @@ br.mbr { display: none; }
   </section>
 
   <div class="mbar" id="mbar" aria-label="정렬과 필터"></div>
-  <p class="mlegend">그래프: 공모가(점선) → 상장일 시가 · 고가 · 종가 → 다음날 시가 · 고가 · 종가. 밝은 판이 다음날(D+1), 색 점선은 다음날 시가 갭입니다. 종목을 누르면 지점 이름과 가격 정보가 열립니다.</p>
+  <p class="mlegend">그래프: 공모가(점선) → 상장일 시가 · (눌림) · 고가 · 종가 → 다음날 시가 · 고가 · 종가. 밝은 판이 다음날(D+1), 색 점선은 다음날 시가 갭입니다. 종목을 누르면 지점 이름과 가격 정보가 열립니다.</p>
   <div class="table-box"><table id="stocks"><colgroup></colgroup><thead></thead><tbody></tbody><tfoot></tfoot></table></div>
   <div class="mlist" id="mlist"></div>
 
@@ -728,11 +741,11 @@ const TIME_PRESETS = [{ label: "09:30 이후 (장중 반전)", test: v => v > 57
 
 // 표의 열 폭(%). COLUMNS 와 같은 순서이고 합이 100 이다
 // 간단 보기에서 숨기는 열(0부터): 상장일 고가 시각 · 다음날 고가 · 다음날 고가 시각 · 다음날 종가 (상장일 시가·고가·종가와 다음날 시가는 남긴다)
-const SIMPLE_HIDE = new Set([9, 12, 13, 14]);
+const SIMPLE_HIDE = new Set([10, 13, 14, 15]);
 const isSimple = () => state.view === "simple";
 const keepIdx = n => [...Array(n).keys()].filter(i => !SIMPLE_HIDE.has(i));
 const dropCells = (tr, idxs) => { const cs = [...tr.children]; idxs.forEach(i => cs[i] && cs[i].remove()); };
-const WIDTHS = [8.8, 7.2, 7.2, 5.6, 6.2, 6.2, 15.6,  5.6, 6.2, 4.8, 5.6,  5.6, 6.2, 4.8, 5.6];
+const WIDTHS = [8.1, 6.9, 6.8, 5.2, 5.8, 5.9, 14.1,  5.3, 6, 5.9, 4.5, 5.3,  5.3, 5.8, 4.4, 4.7];
 
 // 표의 열. short 는 머리글에만 쓰는 짧은 이름, tip 은 열 이름에 마우스를 올렸을 때 나오는 설명
 const COLUMNS = [
@@ -755,10 +768,15 @@ const COLUMNS = [
     presets: [{ label: "1,500:1 이상", test: v => v >= 1500 }, { label: "1,000:1 이상", test: v => v >= 1000 }, { label: "500:1 이상", test: v => v >= 500 },
       { label: "500:1 미만", test: v => v < 500 }, { label: "100:1 미만", test: v => v < 100 }] },
   { key: null, label: "흐름", sub: "공모가 기준",
-    tip: "공모가(점선)에서 출발해 상장일 시가 → 고가 → 종가, 다음날 시가 → 고가 → 종가 순서로 이은 선입니다.\n· 빨간 굵은 선: 상장일 시가 → 고가 구간\n· 점선: 상장일 종가 → 다음날 시가(갭). 갭상승 빨강, 갭하락 파랑\n· 끝점: 마지막 가격이 공모가 이상이면 빨강, 아래면 파랑\n· 밝은 판: 다음날(D+1)" },
+    tip: "공모가(점선)에서 출발해 상장일 시가 → (눌림·조정) → 고가 → 종가, 다음날 시가 → 고가 → 종가 순서로 이은 선입니다.\n· 빨간 굵은 선: 상장일 시가 → 고가 구간\n· 점선: 상장일 종가 → 다음날 시가(갭). 갭상승 빨강, 갭하락 파랑\n· 끝점: 마지막 가격이 공모가 이상이면 빨강, 아래면 파랑\n· 밝은 판: 다음날(D+1)" },
   { key: "openVsOffer", group: "상장일", label: "시가", sub: "공모가 대비 %", kind: "pct", start: "d1-start",
     tip: "첫날 갭. 시가가 공모가 대비 얼마나 떠서 출발했는지입니다.",
     presets: [UP, DOWN, ge(20), ge(50), ge(100), lt(50), lt(20), le(-10)] },
+  { key: "dipVsOpen", group: "상장일", label: "눌림", sub: "시가 대비 %", kind: "pct",
+    tip: "고가를 찍기 전에 시가에서 가장 많이 빠진 폭과 흐름 유형입니다.\n· 직행: 눌림 3% 이내\n· 계단: 눌림은 작지만 오르다가 8% 이상 밀림\n· 눌림 돌파: 3~15% 눌린 뒤 상승\n· 급락 반등: 15% 넘게 빠진 뒤 상승\n· 돌파 실패: 고가가 시가 대비 5% 미만\n'-'는 분봉으로 순서를 알 수 없는 종목입니다.",
+    presets: [{ label: "직행", test: (v, s) => s.ptype === "직행" }, { label: "계단", test: (v, s) => s.ptype === "계단" },
+      { label: "눌림 돌파", test: (v, s) => s.ptype === "눌림 돌파" }, { label: "급락 반등", test: (v, s) => s.ptype === "급락 반등" },
+      { label: "돌파 실패", test: (v, s) => s.ptype === "돌파 실패" }, le(-3), le(-15)] },
   { key: "highVsOpen", group: "상장일", label: "고가", sub: "시가 대비 %", kind: "pct",
     tip: "시가에서 장중에 얼마나 더 올랐는지입니다. +1% 이내면 시가가 곧 고점인 시가고가로 표시합니다.",
     presets: [OPEN_HIGH, ge(5), ge(10), ge(20), ge(30), lt(5)] },
@@ -814,6 +832,16 @@ const minutes = v => { const m = /^(\d{1,2})\s*[:시]\s*(\d{1,2})?/.exec(String(
 const ratioPct = v => { const t = String(v ?? ""), n = num(t.replace("%", "")); return n == null ? null : (!t.includes("%") && n <= 1) ? n * 100 : n; };
 const chg = (a, b) => (a == null || b == null || b === 0) ? null : (a / b - 1) * 100;
 
+// 시가 → 고가 사이의 흐름 유형 (위에서부터 먼저 맞는 것). 기준 숫자는 여기서 바꾼다
+const PATH = { breakout: 5, deep: -15, dip: -3, pull: -8 };
+const PATH_TYPES = [["직행", "t-go"], ["계단", "t-step"], ["눌림 돌파", "t-dip"], ["급락 반등", "t-deep"], ["돌파 실패", "t-fail"]];
+function pathType(s) {
+  if (s.dipVsOpen == null || s.highVsOpen == null) return null;
+  return s.highVsOpen < PATH.breakout ? "돌파 실패" : s.dipVsOpen < PATH.deep ? "급락 반등" : s.dipVsOpen < PATH.dip ? "눌림 돌파"
+    : s.midPull != null && s.midPull <= PATH.pull ? "계단" : "직행";
+}
+const typeTag = s => s.ptype ? `<span class="ptype ${PATH_TYPES.find(t => t[0] === s.ptype)[1]}">${s.ptype}</span>` : "";
+
 // ── 입력 15칸 → 종목 객체 ─────────────────────────────────────────────
 function toStock(r) {
   const s = {
@@ -833,12 +861,17 @@ function toStock(r) {
     floatPct: ratioPct(r["유통주식비율"]), ipoPct: ratioPct(r["공모주비율"]),   // 전체 주식수 대비 %
     bandLow: num(r["공모가밴드 하단"]), bandHigh: num(r["공모가밴드 상단"]),      // 희망 공모가 밴드
     compGen: num(r["일반청약경쟁률"]), compInst: num(r["기관경쟁률"]),            // 청약 경쟁률 (N : 1)
+    preLow: num(r["고가전 저점"]), preLowTime: minutes(r["저점 시간"]),             // 상장일 고가를 찍기 전 최저가
+    midHigh: num(r["조정 고점"]), midLow: num(r["조정 저점"]), midTime: minutes(r["조정 시간"]),   // 고가 전 가장 크게 밀린 구간
   };
   s.bandPos = (s.offer != null && s.bandLow != null && s.bandHigh != null) ? (s.offer >= s.bandHigh ? "상단 이상" : s.offer < s.bandLow ? "하단 미만" : "밴드 안") : null;
   s.floatCap = (s.totalShares != null && s.floatPct != null && s.offer != null) ? s.totalShares * s.floatPct / 100 * s.offer / 1e8 : null;
   s.ipoShare = (s.ipoPct != null && s.floatPct) ? s.ipoPct / s.floatPct * 100 : null;   // 유통물량 중 공모주 비중
   s.openVsOffer = chg(s.open1, s.offer);       // 상장일 시가: 공모가 대비
   s.highVsOpen = chg(s.high1, s.open1);        // 상장일 고가: 시가 대비
+  s.dipVsOpen = chg(s.preLow, s.open1);        // 눌림: 고가 전 저점, 시가 대비 (0 이하)
+  s.midPull = chg(s.midLow, s.midHigh);        // 중간 조정: 직전 고점 대비
+  s.ptype = pathType(s);
   s.closeVsOffer = chg(s.close1, s.offer);     // 상장일 종가: 공모가 대비
   s.highVsOffer = chg(s.high1, s.offer);       // 상장일 고가: 공모가 대비 (경쟁률 차트 화살표용)
   s.closeVsOpen = chg(s.close1, s.open1);      // 상장일 종가: 시가 대비 (요약용)
@@ -877,6 +910,9 @@ const pct = v => v == null ? "-" : (v > 0 ? "+" : "") + v.toFixed(1) + "%";
 const hhmm = m => m == null ? "-" : String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const attr = s => esc(s).replace(/\n/g, "&#10;");   // 여러 줄 설명을 속성에 담을 때
+// 회사 개요에서 강조할 주도 업종 키워드 (시황이 바뀌면 여기만 고친다)
+const KEYWORDS = /피지컬\s?AI|휴머노이드|로보틱스|로봇|자율주행|자율제조|온디바이스|(?<![A-Za-z])(?:AI|AX|HBM|ESS|SMR)(?![A-Za-z])|반도체|데이터센터|우주항공|우주|위성|방산|국방|원전|연료전지|전력기기|양자|사이버\s?보안|정보보안|정보보호|화이트\s?해커|모의해킹|해킹|보안/g;
+const markKeywords = text => esc(text).replace(KEYWORDS, '<mark class="kw">$&</mark>');
 const frac = (a, b) => b ? `${a} / ${b}` : "-";
 // 흐름 칸에 마우스를 올렸을 때 나오는 풀이
 function flowStory(s) {
@@ -950,6 +986,8 @@ function dday(listed) {
 const nameHtml = s => s.summary
   ? `<span class="name has-tip" tabindex="0" data-tip="${esc(s.summary)}" data-tip-title="${esc(s.name)}">${esc(s.name)}</span>`
   : `<span class="name">${esc(s.name)}</span>`;
+// 확정 공모가가 희망 밴드의 어디에서 정해졌는지 (PC 표와 모바일 카드가 함께 쓴다)
+const bandLabel = s => !s.bandPos ? null : s.offer >= s.bandHigh ? "밴드 상단" : s.offer < s.bandLow ? "밴드 하단 미만" : s.offer === s.bandLow ? "밴드 하단" : "밴드 내";
 const upBadge = s => `<span class="up-badge">상장 예정${dday(s.listed) ? " · " + dday(s.listed) : ""}</span>`;
 // 흐름 그래프: 공모가 → 상장일(D-Day) 시가 · 고가 · 종가 → 다음날(D+1) 시가 · 고가 · 종가
 // 지점마다 이름을 붙이고, D+1 구간은 판으로 구분한다. fs 는 글자 크기(그래프 좌표 기준)이고 나머지 치수는 여기서 나온다.
@@ -958,33 +996,49 @@ const upBadge = s => `<span class="up-badge">상장 예정${dday(s.listed) ? " �
 // 상장 예정 종목은 공모가 선만 그린다.
 const SPARK_NAMES = ["공모가", "시가", "고가", "종가", "시가", "고가", "종가"];
 function spark(s, W = 220, H = 68, fs = 10) {
-  const pts = [s.offer, s.open1, s.high1, s.close1, s.open2, s.high2, s.close2];
-  const known = (s.upcoming ? [[0, s.offer]] : pts.map((v, i) => [i, v])).filter(p => p[1] != null);
+  const base = [s.offer, s.open1, s.high1, s.close1, s.open2, s.high2, s.close2];
+  const POS = [0, 0.8, 2.35, 3.1, 4, 5, 6];   // 가로 위치: 시가~고가 사이에 눌림이 보이도록 넓게 잡는다
+  let known = (s.upcoming ? [[0, s.offer]] : base.map((v, i) => [i, v])).filter(p => p[1] != null)
+    .map(([i, v]) => ({ i, v, pos: POS[i], name: SPARK_NAMES[i] }));
   if (s.offer == null || (!s.upcoming && known.length < 2)) return "";
+  // 시가와 고가 사이: 눌림 저점, 중간 조정(고점 → 저점)을 시간 순서로 끼워 넣는다
+  if (!s.upcoming && s.open1 != null && s.high1 != null) {
+    const mid = [];
+    if (s.midPull != null && s.midPull <= PATH.pull) {
+      if (s.midHigh > s.open1 && s.midHigh < s.high1) mid.push({ t: s.midTime - 0.5, v: s.midHigh, name: "" });
+      if (s.midLow !== s.preLow) mid.push({ t: s.midTime, v: s.midLow, name: "조정" });
+    }
+    if (s.dipVsOpen != null && (s.dipVsOpen < PATH.dip || (s.midLow === s.preLow && s.preLow < s.open1 && s.midPull <= PATH.pull)))
+      mid.push({ t: s.preLowTime, v: s.preLow, name: "저점" });
+    mid.sort((a, b) => a.t - b.t);
+    const at = known.findIndex(p => p.i === 2);
+    if (at > 0) known.splice(at, 0, ...mid.map((m, k) => ({ i: 1.5, v: m.v, name: m.name, pos: POS[1] + (POS[2] - POS[1]) * (k + 1) / (mid.length + 1) })));
+  }
   const f = n => n.toFixed(1);
   const padL = fs * 3.7, padR = fs * 1.5, top = fs * 1.95, bot = fs * 1.95, sw = fs * 0.17;
-  const lo = Math.min(...known.map(p => p[1])), hi = Math.max(...known.map(p => p[1]));
+  const lo = Math.min(...known.map(p => p.v)), hi = Math.max(...known.map(p => p.v));
   const x = i => padL + i * (W - padL - padR) / 6;
   const y = v => hi === lo ? (top + H - bot) / 2 : H - bot - (v - lo) / (hi - lo) * (H - top - bot);
   const panelX = x(3) + (x(4) - x(3)) * 0.14;
   // 선: 이웃한 두 지점을 하나씩 잇는다
-  const lines = known.slice(1).map((b, k) => { const a = known[k], pair = a[0] + "-" + b[0];
-    const pos = `x1="${f(x(a[0]))}" y1="${f(y(a[1]))}" x2="${f(x(b[0]))}" y2="${f(y(b[1]))}"`;
-    const dir = b[1] > a[1] ? "var(--up)" : b[1] < a[1] ? "var(--down)" : "var(--muted)";
-    if (pair === "1-2" && b[1] > a[1]) return `<line class="seg" ${pos} stroke="var(--up)" stroke-width="${f(sw * 1.7)}" style="filter: drop-shadow(0 0 2.5px var(--up))"/>`;
-    if (pair === "3-4") return `<line class="gap" ${pos} stroke="${dir}" stroke-width="${f(sw * 1.2)}" style="filter: drop-shadow(0 0 2.5px ${dir})" stroke-dasharray="${f(fs * 0.5)} ${f(fs * 0.45)}"/>`;
+  const lines = known.slice(1).map((b, k) => { const a = known[k];
+    const pos = `x1="${f(x(a.pos))}" y1="${f(y(a.v))}" x2="${f(x(b.pos))}" y2="${f(y(b.v))}"`;
+    const dir = b.v > a.v ? "var(--up)" : b.v < a.v ? "var(--down)" : "var(--muted)";
+    if (a.i >= 1 && b.i <= 2 && b.v > a.v) return `<line class="seg" ${pos} stroke="var(--up)" stroke-width="${f(sw * 1.7)}" style="filter: drop-shadow(0 0 2.5px var(--up))"/>`;
+    if (a.i >= 1 && b.i <= 2 && b.v < a.v) return `<line class="seg" ${pos} stroke="var(--down)" stroke-width="${f(sw * 1.5)}"/>`;
+    if (a.i === 3 && b.i === 4) return `<line class="gap" ${pos} stroke="${dir}" stroke-width="${f(sw * 1.2)}" style="filter: drop-shadow(0 0 2.5px ${dir})" stroke-dasharray="${f(fs * 0.5)} ${f(fs * 0.45)}"/>`;
     return `<line class="line" ${pos} stroke-width="${f(sw)}"/>`; }).join("");
   // 지점 이름: 고가는 위, 저점은 아래, 오르내리는 중간 지점은 선을 피해 위쪽 옆으로
-  const labels = known.map(([i, v], k) => {
-    const px = x(i), py = y(v), prev = known[k - 1], next = known[k + 1], last = !next && k > 0;
-    const t = (tx, ty, anchor) => ({ tx, ty, anchor, name: SPARK_NAMES[i] });
+  const labels = known.map((p, k) => {
+    const i = p.i, v = p.v, px = x(p.pos), py = y(v), prev = known[k - 1], next = known[k + 1], last = !next && k > 0;
+    const t = (tx, ty, anchor) => ({ tx, ty, anchor, name: p.name });
     if (i === 0) return t(px - fs * 0.6, py + fs * 0.35, "end");
     const up = py - fs * (last ? 1.1 : 0.8), dn = py + fs * (last ? 1.75 : 1.5);
     if (i === 2 || i === 5) return t(px, up, "middle");
-    if (!next) return t(px, prev[1] > v ? dn : up, "middle");
-    if (prev[1] >= v && next[1] >= v) return t(px, dn, "middle");
-    if (prev[1] <= v && next[1] <= v) return t(px, up, "middle");
-    return prev[1] < v ? t(px - 1, up, "end") : t(px + 1, up, "start");
+    if (!next) return t(px, prev.v > v ? dn : up, "middle");
+    if (prev.v >= v && next.v >= v) return t(px, dn, "middle");
+    if (prev.v <= v && next.v <= v) return t(px, up, "middle");
+    return prev.v < v ? t(px - 1, up, "end") : t(px + 1, up, "start");
   });
   // 꼬리표(D-Day · D+1)는 위쪽 구석에 둔다
   const tag = (tx, label, c = "") => {
@@ -994,11 +1048,11 @@ function spark(s, W = 220, H = 68, fs = 10) {
     const ty = 3;   // 지점 이름과 겹치는 꼬리표(clash)는 이름이 나타나는 동안 숨긴다
     return `<g class="tag ${c}${hit(ty) ? " clash" : ""}"><rect x="${f(tx)}" y="${f(ty)}" width="${f(w)}" height="${f(h)}" rx="3"/>
       <text x="${f(tx + w / 2)}" y="${f(ty + fs * 0.93)}" text-anchor="middle" font-size="${f(fs * 0.75)}">${label}</text></g>`; };
-  const last = known[known.length - 1], color = last[1] >= s.offer ? "var(--up)" : "var(--down)";
+  const last = known[known.length - 1], color = last.v >= s.offer ? "var(--up)" : "var(--down)";
   const dots = known.filter((_, k) => s.upcoming || k < known.length - 1)
-    .map(([i, v]) => `<circle class="dot" cx="${f(x(i))}" cy="${f(y(v))}" r="${f(fs * 0.3)}"/>`).join("");
-  const end = s.upcoming ? "" : `<circle cx="${f(x(last[0]))}" cy="${f(y(last[1]))}" r="${f(fs * 0.95)}" fill="${color}" opacity=".28"/>
-    <circle cx="${f(x(last[0]))}" cy="${f(y(last[1]))}" r="${f(fs * 0.52)}" fill="${color}"/>`;
+    .map(p => `<circle class="dot" cx="${f(x(p.pos))}" cy="${f(y(p.v))}" r="${f(fs * 0.3)}"/>`).join("");
+  const end = s.upcoming ? "" : `<circle cx="${f(x(last.pos))}" cy="${f(y(last.v))}" r="${f(fs * 0.95)}" fill="${color}" opacity=".28"/>
+    <circle cx="${f(x(last.pos))}" cy="${f(y(last.v))}" r="${f(fs * 0.52)}" fill="${color}"/>`;
   return `<svg class="spark${s.upcoming ? " wait" : ""}" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img"
     aria-label="${s.upcoming ? "상장 대기 중" : "공모가 대비 상장일과 다음날 주가 흐름"}">
     <rect class="day2" x="${f(panelX)}" y="1" width="${f(W - panelX - 1)}" height="${H - 2}" rx="${f(fs * 0.7)}"/>
@@ -1051,7 +1105,7 @@ function renderHead() {
   if (isSimple()) {
     const gs = document.querySelectorAll("#stocks tr.groups th");
     groups.forEach((g, gi) => { let n = 0, at = groups.slice(0, gi).reduce((a, x) => a + x.span, 0); for (let i = at; i < at + g.span; i++) if (!SIMPLE_HIDE.has(i)) n++; gs[gi].colSpan = n; if (n < 2) gs[gi].querySelectorAll(".dtag").forEach(t => t.remove()); });
-    const lab = document.querySelector("#stocks tr.labels"); [...lab.children].forEach((c, i) => { if (i >= 11) c.classList.add("sd2"); });
+    const lab = document.querySelector("#stocks tr.labels"); [...lab.children].forEach((c, i) => { if (i >= 12) c.classList.add("sd2"); });
     dropCells(lab, [...SIMPLE_HIDE]);
   }
 }
@@ -1062,15 +1116,15 @@ function trimSimple() {
   document.querySelectorAll("#stocks tbody tr").forEach(tr => {
     if (tr.children.length === 1) { tr.children[0].colSpan = vis; return; }
     if (tr.classList.contains("upcoming")) {
-      const note = tr.querySelector(".up-note"); note.colSpan = 8 - hide.filter(i => i >= 7).length;
+      const note = tr.querySelector(".up-note"); note.colSpan = 9 - hide.filter(i => i >= 7).length;
       dropCells(tr, hide.filter(i => i < 7)); return; }
-    [...tr.children].forEach((c, i) => { if (i >= 11) c.classList.add("sd2"); });
+    [...tr.children].forEach((c, i) => { if (i >= 12) c.classList.add("sd2"); });
     dropCells(tr, hide);
   });
   document.querySelectorAll("#stocks tfoot tr").forEach(tr => {
     const lead = tr.children[0], first = COLUMNS.findIndex(c => c.group);
     lead.colSpan = first - hide.filter(i => i < first).length;
-    [...tr.children].forEach((c, i) => { if (i >= 11 - first + 1) c.classList.add("sd2"); });
+    [...tr.children].forEach((c, i) => { if (i >= 12 - first + 1) c.classList.add("sd2"); });
     dropCells(tr, hide.filter(i => i >= first).map(i => i - first + 1));
   });
 }
@@ -1097,14 +1151,14 @@ function mobileCard(s) {
   return `<article class="mcard${s.upcoming ? " upcoming" : ""}${open ? " open" : ""}">
     <button class="mhead" type="button" data-card="${esc(key)}" aria-expanded="${open}">
       <span class="minfo"><span class="name">${esc(s.name)}</span>
-        <span class="mprice">${priceLine}</span>${themeHtml(s)}
+        <span class="mprice">${priceLine}</span>${themeHtml(s)}${s.bandPos ? `<span class="mband">${bandLabel(s)}</span>` : ""}${typeTag(s)}
         <span class="mdate">${dateLabel(s.listed)}<span class="chev" aria-hidden="true">▾</span></span></span>
       <span class="mspark">${spark(s, 190, 92, 10)}</span>
     </button>
     <div class="mbody"${open ? "" : " hidden"}>${facts}${s.upcoming
-      ? `<p class="msum">${esc(s.summary || "상장 후 가격이 입력되면 흐름이 표시됩니다.")}</p>`
+      ? `<p class="msum">${markKeywords(s.summary || "상장 후 가격이 입력되면 흐름이 표시됩니다.")}</p>`
       : `<div class="mdays">
-      <div class="mday"><h4>상장일<i class="dtag">D-Day</i></h4>${row("시가", s.open1, s.openVsOffer)}${row("고가", s.high1, s.highVsOpen, s.highTime1)}${row("종가", s.close1, s.closeVsOffer)}</div>
+      <div class="mday"><h4>상장일<i class="dtag">D-Day</i></h4>${row("시가", s.open1, s.openVsOffer)}${s.dipVsOpen == null ? "" : row("눌림", s.preLow, s.dipVsOpen, s.preLowTime)}${row("고가", s.high1, s.highVsOpen, s.highTime1)}${row("종가", s.close1, s.closeVsOffer)}</div>
       <div class="mday"><h4>다음날<i class="dtag">D+1</i></h4>${row("시가", s.open2, s.open2VsClose1)}${row("고가", s.high2, s.high2VsOpen2, s.highTime2)}${row("종가", s.close2, s.close2VsClose1)}</div>
     </div>`}</div></article>`;
 }
@@ -1140,6 +1194,7 @@ function renderCards(list) {
 // 막대 = 종목 하나(상장일 순), 선 = 최근 5개 이동 중앙값. 맨 오른쪽 5개는 판으로 묶어 "지금의 분위기"로 강조한다
 const TREND_METRICS = [
   { key: "openVsOffer", tab: "공모가<i class=\"ar\"></i>시가", desc: "공모가 대비 상장일 시가", floor: 60 },
+  { key: "dipVsOpen", tab: "시가<i class=\"ar\"></i>눌림", desc: "상장일 고가 전 저점 (시가 대비)", floor: 10 },
   { key: "highVsOpen", tab: "시가<i class=\"ar\"></i>고가", desc: "상장일 시가 대비 고가", floor: 30 },
   { key: "open2VsClose1", tab: "첫날 종가<i class=\"ar\"></i>다음날 시가", desc: "상장일 종가 대비 다음날 시가", floor: 10 },
 ];
@@ -1155,7 +1210,7 @@ function renderTrend(list) {
   const dd = d => `${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")}`;
   const head = `<div class="ch-head"><div class="ch-t"><b>신규주 트렌드</b><span class="basis-badge">최근 ${TREND_COUNT}종목 기준</span><span>${items.length ? `${items[0].listed.replace(/-/g, ".")} ~ ${items[items.length - 1].listed.slice(5).replace("-", ".")} · ` : ""}${M.desc} · ${nNote(items.length, total, grp)}</span></div>${
     seg("trend", state.trend, TREND_METRICS.map(m => [m.key, m.tab]))}</div>`;
-  if (items.length < 3) { box.innerHTML = head + `<div class="ch-empty">조건에 맞는 종목이 3개 미만이라 차트를 그리지 않습니다 (최근 ${TREND_COUNT}종목 기준).</div>`; return; }
+  if (!items.length) { box.innerHTML = head + `<div class="ch-empty">조건에 맞는 상장 종목이 없습니다.</div>`; return; }
 
   const vs = items.map(s => s[k]), nBars = items.length + (next ? 1 : 0);
   const roll = vs.map((_, i) => i < 2 ? null : median(vs.slice(Math.max(0, i - TREND_WINDOW + 1), i + 1)));
@@ -1163,11 +1218,18 @@ function renderTrend(list) {
   const w = Math.min(TREND_WINDOW, vs.length), recent = vs.slice(-w), prev = vs.length > w ? vs.slice(-2 * w, -w) : [];
   const rMed = median(recent), pMed = prev.length >= 3 ? median(prev) : null, aMed = median(vs), d = pMed == null ? null : rMed - pMed;
   const upN = a => a.filter(v => v > 0).length;
+  const isDip = k === "dipVsOpen";
+  const rateText = a => isDip ? `${a.filter(v => v < PATH.dip).length} / ${a.length} 눌림 ${-PATH.dip}% 초과` : `${upN(a)} / ${a.length} 상승`;
+  // 유형 집계: 최근 TREND_COUNT종목과 그 전 TREND_COUNT종목
+  const done = byDate(list.filter(s => !s.upcoming));
+  const mixRow = (label, a) => a.length ? `<div class="mixrow"><b>${label}</b>${PATH_TYPES.map(([t, c]) => `<span class="ptype ${c}">${t} <i>${a.filter(s => s.ptype === t).length}</i></span>`).join("")}${
+    a.some(s => !s.ptype) ? `<em>판정 불가 ${a.filter(s => !s.ptype).length}</em>` : ""}</div>` : "";
+  const mix = `<div class="mix">${mixRow(`최근 ${Math.min(TREND_COUNT, done.length)}종목`, done.slice(-TREND_COUNT))}${mixRow(`그 전 ${done.slice(-2 * TREND_COUNT, -TREND_COUNT).length}종목`, done.slice(-2 * TREND_COUNT, -TREND_COUNT))}</div>`;
   const chip = (label, v, sub) => `<div><small>${label}</small><b class="${cls(v)}">${v == null ? "-" : pct(v)}</b><em>${sub}</em></div>`;
-  const sum = `<div class="tr-sum">${chip(`최근 ${recent.length}개 중앙값`, rMed, `${upN(recent)} / ${recent.length} 상승`)}${
-    chip(`그 전 ${prev.length}개 중앙값`, pMed, prev.length ? `${upN(prev)} / ${prev.length} 상승` : "표본 부족")}${
+  const sum = `<div class="tr-sum">${chip(`최근 ${recent.length}개 중앙값`, rMed, rateText(recent))}${
+    chip(`그 전 ${prev.length}개 중앙값`, pMed, prev.length ? rateText(prev) : "표본 부족")}${
     `<div><small>그 전 5개 대비</small><b class="${cls(d)}">${d == null ? "-" : (d >= 0 ? "📈 +" : "📉 -") + Math.abs(d).toFixed(1) + "%p"}</b><em>최근 분위기 변화</em></div>`}${
-    chip(`최근 ${vs.length}종목 중앙값`, aMed, `${upN(vs)} / ${vs.length} 상승`)}</div>`;
+    chip(`최근 ${vs.length}종목 중앙값`, aMed, rateText(vs))}</div>` + mix;
 
   // 세로 범위: 극단값 하나가 전체를 누르지 않도록 상위 25% 지점의 1.8배까지만 보이게 하고, 넘는 막대는 잘라서 값을 적는다
   const sv = [...vs].sort((a, b) => a - b), q = p => sv[Math.min(sv.length - 1, Math.floor(p * sv.length))];
@@ -1214,7 +1276,6 @@ function renderTrend(list) {
 
 // ── 청약경쟁률과 시초가(공모가 대비 시가)의 관계 ───────────────────────────────
 const CMP_KINDS = [["gen", "일반청약"], ["inst", "기관"]];
-const CMP_MIN_N = 6;      // 점이 이보다 적으면 그리지 않는다
 function rankAvg(a) {     // 같은 값은 평균 순위로 (스피어만 상관용)
   const idx = a.map((v, i) => [v, i]).sort((x, y) => x[0] - y[0]), r = new Array(a.length);
   for (let i = 0; i < idx.length;) { let j = i; while (j + 1 < idx.length && idx[j + 1][0] === idx[i][0]) j++; for (let k = i; k <= j; k++) r[idx[k][1]] = (i + j) / 2 + 1; i = j + 1; }
@@ -1226,7 +1287,8 @@ function spearman(xs, ys) {
   return saa && sbb ? sab / Math.sqrt(saa * sbb) : null;
 }
 function corrP(r, n) {   // 상관계수의 양측 p값 (t 근사)
-  if (n < 4 || Math.abs(r) >= 1) return Math.abs(r) >= 1 ? 0 : null;
+  if (n < 4) return null;
+  if (Math.abs(r) >= 1) return 0;
   const df = n - 2, t2 = r * r * df / (1 - r * r), x = df / (df + t2);
   const lg = z => { const c = [76.18009172947146, -86.50532032941677, 24.01409824083091, -1.231739572450155, 0.1208650973866179e-2, -0.5395239384953e-5];
     let y = z, tmp = z + 5.5; tmp -= (z + 0.5) * Math.log(tmp); let ser = 1.000000000190015; for (const k of c) ser += k / ++y; return -tmp + Math.log(2.5066282746310005 * ser / z); };
@@ -1241,15 +1303,15 @@ function cmpPane(list, kind) {
   const all = ALL.filter(s => !s.upcoming && s[key] != null && s.openVsOffer != null), grp = isGrouped();
   const items = list.filter(s => !s.upcoming && s[key] != null && s.openVsOffer != null && s[key] > 0);
   const head = `<div class="ch-head"><div class="ch-t"><b>청약경쟁률과 상장일 주가</b><span class="cm-kind">${kind === "inst" ? "기관" : "일반청약"}</span><span class="basis-badge">상장 ${items.length}종목</span><span>${nNote(items.length, all.length, grp)}</span></div></div>`;
-  if (items.length < CMP_MIN_N) { return head + `<div class="ch-empty">경쟁률이 입력된 상장 종목이 ${CMP_MIN_N}개 미만이라 그리지 않습니다.</div>`; }
+  if (!items.length) { return head + `<div class="ch-empty">조건에 맞는 종목 중 경쟁률이 입력된 상장 종목이 없습니다.</div>`; }
 
-  const xs = items.map(s => s[key]), ys = items.map(s => s.openVsOffer), rho = spearman(xs, ys);
+  const xs = items.map(s => s[key]), ys = items.map(s => s.openVsOffer), rho = items.length < 3 ? null : spearman(xs, ys);   // 점 2개는 상관이 항상 ±1 이라 계산하지 않는다
   const strength = r => r == null ? "-" : Math.abs(r) >= 0.6 ? "강한" : Math.abs(r) >= 0.3 ? "뚜렷한" : "약한";
   const fx = v => v >= 100 ? Math.round(v).toLocaleString("ko-KR") : v >= 10 ? v.toFixed(0) : v.toFixed(1);
   const pv = rho == null ? null : corrP(rho, items.length), sig = pv != null && pv < 0.05;
   const sum = `<div class="cm-sig"><div><small>상관 ρ · 시초가</small><b>${rho == null ? "-" : (rho > 0 ? "+" : "") + rho.toFixed(2)}</b><em>${rho == null ? "" : strength(rho) + (rho > 0 ? " 양의 관계" : " 음의 관계")}</em></div>
     <div><small>p값</small><b>${pv == null ? "-" : pv < 0.001 ? "&lt;0.001" : pv.toFixed(3)}</b><em>n = ${items.length}</em></div>
-    <div class="${sig ? "ok" : "no"}"><small>통계적 유의성</small><b>${sig ? "유의함" : "유의하지 않음"}</b><em>p &lt; 0.05 기준</em></div></div>`;
+    <div class="${sig ? "ok" : "no"}"><small>통계적 유의성</small><b>${pv == null ? "판정 불가" : sig ? "유의함" : "유의하지 않음"}</b><em>${pv == null ? "4종목 이상 필요" : "p &lt; 0.05 기준"}</em></div></div>`;
 
   // 산점도: 가로는 경쟁률(로그), 세로는 공모가 대비 시가 %
   const W = 600, H = 210, padL = 48, padR = 16, top = 16, bot = 34, f = v => v.toFixed(1);
@@ -1380,12 +1442,14 @@ function renderBody(list) {
   const isOpenHigh = p => p != null && p <= OPEN_HIGH_PCT;
   const highCell = (price, p, cap) => isOpenHigh(p)
     ? `<td title="시가 대비 ${pct(p)}"><span class="oh-tag">시가고가</span><span class="price">${won(price)}</span></td>` : cell(price, p, cap);
+  const dipCell = s => s.dipVsOpen == null ? `<td title="분봉으로 순서를 알 수 없음">-</td>`
+    : `<td class="dipcell" title="저점 ${won(s.preLow)}원 (${hhmm(s.preLowTime)}) · 중간 조정 ${pct(s.midPull)}"><span class="pct ${cls(s.dipVsOpen)}">${pct(s.dipVsOpen)}</span>${typeTag(s)}</td>`;
   const time = m => `<td class="time ${m != null && m > LATE_MINUTES ? "late" : ""}"><span>${hhmm(m)}</span></td>`;
   const maxComp = Math.max(10, ...vals(ALL, "comp")), maxCap = Math.max(1, ...vals(ALL, "floatCap"));   // 유통시총 막대의 기준 (제곱근 눈금)
   const storyAttr = s => ` data-tip="${attr(flowStory(s))}" data-tip-title="${esc(s.name)} 흐름"`;
   const head = s => `
     <td class="left date">${dateLabel(s.listed)}</td>
-    <td class="left">${nameHtml(s)}${s.upcoming ? "<br>" + upBadge(s) : ""}</td>
+    <td class="left">${nameHtml(s)}${s.upcoming ? "<br>" + upBadge(s) : s.bandPos ? `<br><span class="bandtag">${bandLabel(s)}</span>` : ""}</td>
     <td class="left themes">${themeHtml(s)}</td>
     <td class="capcell ${capCls(s.floatCap)}"><span class="capv">${s.floatCap == null ? "-" : won(s.floatCap)}</span>${s.floatCap == null ? "" : `<span class="capu">억원</span>` + bar(Math.sqrt(s.floatCap / maxCap))}</td>
     <td class="sharecell">${s.ipoShare == null ? "-" : donut(s.ipoShare)}</td>
@@ -1393,9 +1457,9 @@ function renderBody(list) {
     ${s.upcoming ? `<td class="flow">${spark(s, 250, 62)}</td>` : `<td class="flow has-tip"${storyAttr(s)}>${spark(s, 250, 62)}</td>`}`;
   document.querySelector("#stocks tbody").innerHTML = sorted.map(s => s.upcoming
     ? `<tr class="upcoming">${head(s)}
-        <td class="up-note d1-start" colspan="8"><span class="k">공모가 ${won(s.offer)}원</span>${s.bandPos ? `<span class="k bp">${s.offer >= s.bandHigh ? "밴드 상단" : s.offer < s.bandLow ? "밴드 하단 미만" : s.offer === s.bandLow ? "밴드 하단" : "밴드 내"}</span>` : ""}상장 대기 중 · 상장 후 가격이 입력되면 흐름이 표시됩니다.</td></tr>`
+        <td class="up-note d1-start" colspan="9"><span class="k">공모가 ${won(s.offer)}원</span>${s.bandPos ? `<span class="k bp">${bandLabel(s)}</span>` : ""}상장 대기 중 · 상장 후 가격이 입력되면 흐름이 표시됩니다.</td></tr>`
     : `<tr>${head(s)}
-    ${cell(s.open1, s.openVsOffer, 100, "d1-start")}${highCell(s.high1, s.highVsOpen, 30)}${time(s.highTime1)}${cell(s.close1, s.closeVsOffer, 100)}
+    ${cell(s.open1, s.openVsOffer, 100, "d1-start")}${dipCell(s)}${highCell(s.high1, s.highVsOpen, 30)}${time(s.highTime1)}${cell(s.close1, s.closeVsOffer, 100)}
     ${cell(s.open2, s.open2VsClose1, 15, "d2-start")}${highCell(s.high2, s.high2VsOpen2, 15)}${time(s.highTime2)}${cell(s.close2, s.close2VsClose1, 15)}
   </tr>`).join("") || `<tr><td colspan="${COLUMNS.length}" class="empty">조건에 맞는 종목이 없습니다.</td></tr>`;
   document.getElementById("mlist").innerHTML = sorted.map(mobileCard).join("") || `<div class="mempty">조건에 맞는 종목이 없습니다.</div>`;
@@ -1591,7 +1655,7 @@ if (typeof document !== "undefined") {
   const tip = document.getElementById("tip");
   const showTip = el => {
     if (el.tagName === "TH" && state.open) return;                      // 열 메뉴가 열려 있으면 가리지 않는다
-    tip.innerHTML = `<b>${esc(el.dataset.tipTitle)}</b><span>${esc(el.dataset.tip)}</span>`; tip.hidden = false;
+    tip.innerHTML = `<b>${esc(el.dataset.tipTitle)}</b><span>${el.classList.contains("name") ? markKeywords(el.dataset.tip) : esc(el.dataset.tip)}</span>`; tip.hidden = false;
     // 줄(칸) 바로 아래에 띄워서 배지나 다른 글자를 가리지 않게 한다
     const r = el.getBoundingClientRect(), cell = (el.closest("td,th") || el).getBoundingClientRect();
     const w = tip.offsetWidth, h = tip.offsetHeight;
