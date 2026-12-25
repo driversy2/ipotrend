@@ -678,10 +678,13 @@ br.mbr { display: none; }
 .fl-n { font-size: 13px; margin-bottom: 8px; } .fl-n b { font-size: 26px; margin-right: 3px; } .fl-n small { color: var(--muted, #aaa); }
 .fl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; }
 .fl-m { display: flex; flex-direction: column; min-width: 0; } .fl-m span { font-size: 11.5px; color: var(--muted, #aaa); } .fl-m b { font-size: 18px; } .fl-m small { font-size: 11px; color: var(--muted, #aaa); }
-.fl-common { margin-top: 10px; padding-top: 8px; border-top: 2px dashed var(--line); font-size: 12.5px; line-height: 1.5; }
-.fl-common > b { display: block; font-size: 12px; margin-bottom: 2px; }
-.fl-common ul { margin: 0; padding-left: 16px; } .fl-common li small { color: var(--faint); margin-left: 4px; }
+.fl-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.fl-tl { min-width: 0; }
+.fl-common { margin-left: auto; max-width: 58%; text-align: right; font-size: 11.5px; line-height: 1.45; }
+.fl-common > b { display: block; font-size: 11px; color: var(--faint); margin-bottom: 1px; }
+.fl-common ul { margin: 0; padding: 0; list-style: none; } .fl-common li { margin-top: 2px; } .fl-common li small { color: var(--faint); margin-left: 3px; }
 .fl-common .none { color: var(--muted); font-weight: 700; }
+@media (max-width: 480px) { .fl-top { flex-direction: column; gap: 6px; } .fl-common { margin-left: 0; max-width: 100%; text-align: left; margin-bottom: 4px; } }
 .fl-note { margin: 12px 2px 0; font-size: 13px; line-height: 1.6; }
 @media (max-width: 900px) { .fl-cards { grid-template-columns: 1fr; } }
 
@@ -1470,16 +1473,16 @@ function renderFlow(list) {
   const grp = FLOW_GROUPS.map(g => ({ ...g, a: done.filter(s => g.types.includes(s.ptype)) })).map(g => ({ ...g, st: flowStats(g.a) }));
   const cell = (label, v, c, extra = "") => `<div class="fl-m"><span>${label}</span><b class="${c}">${v}</b>${extra ? `<small>${extra}</small>` : ""}</div>`;
   const card = g => { const t = g.st, cm = commonTraits(g, done);
-    return `<div class="fl-card"><h4><i class="ptype ${g.tc}">${g.name}</i></h4><p class="fl-sub">${g.sub}</p>
+    return `<div class="fl-card"><div class="fl-top"><div class="fl-tl"><h4><i class="ptype ${g.tc}">${g.name}</i></h4><p class="fl-sub">${g.sub}</p></div>
+      <div class="fl-common"><b>공통점</b>${cm.short ? `<span class="none">표본 부족 (${COMMON.minN}종목 미만)</span>` : cm.traits.length
+        ? `<ul>${cm.traits.map(x => `<li title="${x.lab} · 다른 그룹 ${(x.b * 100).toFixed(0)}%">${x.lab.replace(/\(.*?\)/g, "").trim()} <small>${x.c}/${x.n}</small></li>`).join("")}</ul>` : `<span class="none">없음</span>`}</div></div>
       <div class="fl-n"><b>${t.n}</b>종목 <small>(${(t.n / done.length * 100).toFixed(0)}%)</small></div>
       ${t.n ? `<div class="fl-grid">
         ${cell("최대 눌림", pct(t.dip), cls(t.dip), "시가 대비 · 중앙값")}
         ${cell("시가→고가", pct(t.hi), cls(t.hi), "중앙값")}
         ${cell("시가→종가", pct(t.cl), cls(t.cl), `상승 마감 ${t.up == null ? "-" : t.up.toFixed(0)}%`)}
         ${cell("다음날 종가", pct(t.n2), cls(t.n2), t.n2n ? `전일 대비 · 상승 ${t.n2up.toFixed(0)}% (${t.n2n}종목)` : "")}
-      </div>` : `<p class="fl-sub">해당 종목 없음</p>`}
-      <div class="fl-common"><b>공통점</b>${cm.short ? `<span class="none">표본 부족 (${COMMON.minN}종목 미만)</span>` : cm.traits.length
-        ? `<ul>${cm.traits.map(x => `<li>${x.lab} <small>${x.c}/${x.n}종목 · 다른 그룹 ${(x.b * 100).toFixed(0)}%</small></li>`).join("")}</ul>` : `<span class="none">없음</span>`}</div></div>`; };
+      </div>` : `<p class="fl-sub">해당 종목 없음</p>`}</div>`; };
   const A = grp[0].st, B = grp[1].st;
   let note = "";
   if (A.cn >= 3 && B.cn >= 3) {
