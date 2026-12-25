@@ -669,9 +669,9 @@ br.mbr { display: none; }
 .ch-legend i.lg.hedgeb { width: 10px; height: 10px; border-radius: 2px; background: #4d9fff; border: 1.5px solid var(--ink); vertical-align: -1px; }
 .verdict .vcols { grid-template-columns: repeat(auto-fit, minmax(235px, 1fr)); }
 .flowbox { margin-bottom: 18px; } .flowbox[hidden] { display: none; }
-.fl-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 12px; } .fl-head h3 { margin: 0; font-size: 17px; }
+.fl-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 12px; } .fl-head h3 { margin: 0; }
 .fl-hint { font-size: 12.5px; color: var(--muted, #aaa); }
-.fl-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.fl-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; align-items: stretch; }
 .fl-card { background: var(--surface-2); border: 3px solid var(--ink); border-radius: 6px; box-shadow: 4px 4px 0 var(--shadow); padding: 11px 14px 13px; min-width: 0; }
 .fl-card h4 { margin: 0 0 2px; font-size: 14px; } .fl-card h4 .ptype { font-style: normal; font-size: 13px; }
 .fl-sub { margin: 2px 0 6px; font-size: 12px; color: var(--muted, #aaa); }
@@ -679,7 +679,35 @@ br.mbr { display: none; }
 .fl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; }
 .fl-m { display: flex; flex-direction: column; min-width: 0; } .fl-m span { font-size: 11.5px; color: var(--muted, #aaa); } .fl-m b { font-size: 18px; } .fl-m small { font-size: 11px; color: var(--muted, #aaa); }
 .fl-note { margin: 12px 2px 0; font-size: 13px; line-height: 1.6; }
-@media (max-width: 900px) { .fl-cards { grid-template-columns: 1fr; } }
+@media (max-width: 1100px) { .fl-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } } @media (max-width: 640px) { .fl-cards { grid-template-columns: 1fr; } }
+.chart-svg .dipw line { stroke: #7d8590; stroke-width: 1.6; opacity: .85; } .chart-svg .dipw.re line { stroke: #2f9e44; stroke-width: 2; opacity: 1; } .chart-svg .dipw.re circle { fill: #2f9e44; stroke: var(--ink); stroke-width: 1.2; }
+.chart-svg rect.rebar { stroke: #2f9e44; stroke-width: 2.4; }
+.ch-legend i.lg.dipl { width: 2px; height: 11px; background: #7d8590; border-radius: 0; vertical-align: -2px; } .ch-legend i.lg.rebl { width: 10px; height: 10px; border: 2.4px solid #2f9e44; background: transparent; border-radius: 2px; vertical-align: -1px; }
+.tr-note { margin: 10px 2px 0; font-size: 13px; } .tr-note b { font-size: 15px; } .tr-note em { font-style: normal; color: var(--muted, #aaa); font-size: 12px; }
+.ch-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex: 1 1 100%; min-width: 0; } .ch-top .ch-t { flex: 1 1 auto; }
+.flowchip { flex: none; margin-left: auto; display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border: 2px solid var(--ink); border-radius: 999px; background: #8ce99a; color: #111; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; box-shadow: 2px 2px 0 var(--shadow); }
+.flowchip b { font-size: 14px; } .ch-head .flowchip .ev-btn-t { color: #111; font-weight: 700; font-size: 11.5px; padding-left: 6px; border-left: 2px solid #111; }
+.ev-btn { margin-left: auto; padding: 3px 12px; border: 2px solid var(--ink); border-radius: 999px; background: var(--surface-2); color: inherit; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; box-shadow: 2px 2px 0 var(--shadow); }
+.ev-wrap { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 12px; } .trend-ev { margin: 8px 0 4px; }
+.ev-g { border: 2px solid var(--ink); border-radius: 6px; padding: 8px 10px; background: var(--surface-2); min-width: 0; } .ev-g h5 { margin: 0 0 6px; font-size: 12.5px; } .ev-g h5 .ptype { font-style: normal; } .ev-g h5 small { color: var(--muted, #aaa); }
+.ev-g ul { list-style: none; margin: 0; padding: 0; max-height: 260px; overflow: auto; } .ev-g li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; padding: 3px 0; border-top: 1px dashed color-mix(in srgb, var(--ink) 30%, transparent); font-size: 12px; }
+.ev-g li:first-child { border-top: 0; } .ev-g li b { font-size: 12.5px; } .ev-g li small, .ev-g li span { color: var(--muted, #aaa); } .ev-g li em { font-style: normal; font-weight: 800; }
+@media (max-width: 900px) { .ev-wrap { grid-template-columns: 1fr; } }
+.fl-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px 18px; } .fl-title { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-width: 0; } .fl-title .fl-hint { flex: 1 1 100%; margin: 0; } 
+.fc-grid { display: grid; grid-template-columns: auto repeat(3, minmax(0, 1fr)); column-gap: 8px; align-items: baseline; font-size: 12px; }
+.fc-grid > span { padding: 6px 0; border-top: 1px dashed color-mix(in srgb, var(--ink) 30%, transparent); min-width: 0; overflow-wrap: anywhere; }
+.fc-grid > .fc-h { border-top: 0; padding-top: 0; padding-bottom: 8px; font-weight: 800; } .fc-h .ptype { font-style: normal; font-size: 11px; white-space: nowrap; } .fc-t { font-size: 13px; }
+.fc-k { color: var(--muted, #aaa); font-weight: 700; white-space: nowrap; } .fc-v { font-weight: 800; }
+.fc-foot { display: block; margin-top: 6px; font-size: 11px; color: var(--muted, #aaa); line-height: 1.4; }
+.chart-svg .flring { fill: none; stroke-width: 3; } .chart-svg .flring.dip { stroke: #51cf66; } .chart-svg .flring.hold { stroke: #ff8fa3; } .chart-svg .flring.fail { stroke: #4dabf7; }
+.ch-legend i.lg.fr { width: 10px; height: 10px; border-radius: 50%; background: transparent; border: 3px solid; box-sizing: border-box; vertical-align: -1px; } .ch-legend i.lg.fr.dip { border-color: #51cf66; } .ch-legend i.lg.fr.hold { border-color: #ff8fa3; } .ch-legend i.lg.fr.fail { border-color: #4dabf7; }
+.sn { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 22px; height: 22px; margin-right: 2px; border: 2px solid var(--ink); border-radius: 5px; box-shadow: 2px 2px 0 var(--shadow); background: var(--accent); color: var(--accent-ink, #111); font-style: normal; font-size: 11.5px; font-weight: 800; line-height: 1; align-self: center; }
+.vhead > b, .ch-head .ch-t > b, .cards .c-head b, .fl-title h3 { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.3; }
+.fl-title h3 { margin: 0; }
+.cards .c-head span.basis-badge { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--accent); background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent-text); font-size: 12px; font-weight: 700; }
+@media (max-width: 760px) { #trendbox .ch-head .seg { overflow: hidden; } #trendbox .ch-head .seg button { border-left: 0; border-top: 0; padding-top: 7px; padding-bottom: 7px; text-align: center; }
+  #trendbox .ch-head .seg button:nth-child(2n) { border-left: 3px solid var(--ink); } #trendbox .ch-head .seg button:nth-child(n+3) { border-top: 3px solid var(--ink); } }
+@media (max-width: 760px) { .ch-top { flex-direction: column; align-items: stretch; gap: 8px; } .ch-top .flowchip { margin-left: 0; align-self: flex-start; } }
 </style>
 </head>
 <body>
@@ -1123,7 +1151,7 @@ function spark(s, W = 220, H = 68, fs = 10) {
 
 // ── 상태 ─────────────────────────────────────────────────────────────
 // filters[열 key] = { preset: 조건 번호|null, min, max, off: 제외한 값 Set }
-const state = { filters: {}, sort: "listed", dir: -1, open: null, openCards: new Set(), trend: "openVsOffer", view: "full", cmp: "gen", carr: "off" };   // openCards: 모바일에서 펼쳐 둔 카드
+const state = { filters: {}, sort: "listed", dir: -1, open: null, openCards: new Set(), trend: "openVsOffer", flowEv: false, trendEv: false, view: "full", cmp: "gen", carr: "off" };   // openCards: 모바일에서 펼쳐 둔 카드
 let ALL = [];
 const filterOf = key => state.filters[key] || (state.filters[key] = { preset: null, min: null, max: null, off: new Set() });
 const isActive = f => !!f && (f.preset != null || f.min != null || f.max != null || f.off.size > 0);
@@ -1243,7 +1271,7 @@ function renderCards(list) {
   const late = timed.filter(s => s.highTime1 > LATE_MINUTES).length, up = body.filter(s => s.closeVsOpen > 0).length, gup = gap.filter(s => s.open2VsClose1 > 0).length;
   const mGap = median(vals(gap, "open2VsClose1"));
   document.getElementById("cards").innerHTML =
-    `<div class="c-head"><b>${list.length}개</b> 종목<span>전체 ${ALL.length}개 중${upN ? ` · 상장 예정 ${upN}` : ""}</span><em>모두 공모가 대비 중앙값 · 아래 줄은 상승한 종목 비율</em></div>`
+    `<div class="c-head"><i class="sn">4</i><b>필터 평균</b><span class="basis-badge">${done.length}종목 · 전체 ${ALL.filter(x => !x.upcoming).length}개 중${upN ? ` · 상장 예정 ${upN}` : ""}</span><em>모두 공모가 대비 중앙값 · 아래 줄은 상승한 종목 비율</em></div>`
     + card4("상장일 시가", "open1") + card4("상장일 고가", "high1") + card4("상장일 종가", "close1") + card4("다음날 종가", "close2")
     + c3("상장일 양봉", share(body, s => s.closeVsOpen > 0), "종가가 시가보다 높게 마감", `${frac(up, body.length)} 종목`)
     + c3("고가가 09:30 이후", share(timed, s => s.highTime1 > LATE_MINUTES), "장중 반전 · 늦게 고점이 나온 종목", `${frac(late, timed.length)} 종목`)
@@ -1268,8 +1296,12 @@ function renderTrend(list) {
   const todayStr = new Date().toLocaleDateString("sv-SE"), ups = byDate(ALL.filter(s => s.upcoming)), next = ups.find(s => s.listed >= todayStr) || ups[0];   // 가장 가까운 상장 예정 1종목만   // 필터와 상관없이 다음 상장 예정 종목은 항상 "?" 칸으로 표시
   const total = Math.min(TREND_COUNT, ALL.filter(s => !s.upcoming).length), grp = isGrouped();
   const dd = d => `${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")}`;
-  const head = `<div class="ch-head"><div class="ch-t"><b>신규주 트렌드</b><span class="basis-badge">최근 ${TREND_COUNT}종목 기준</span><span>${items.length ? `${items[0].listed.replace(/-/g, ".")} ~ ${items[items.length - 1].listed.slice(5).replace("-", ".")} · ` : ""}${M.desc} · ${nNote(items.length, total, grp)}</span></div>${
-    seg("trend", state.trend, TREND_METRICS.map(m => [m.key, m.tab]))}</div>`;
+  const recentDone = byDate(list.filter(s => !s.upcoming)).slice(-TREND_COUNT).filter(s => s.ptype);
+  const reA = recentDone.filter(s => s.ptype === "눌림 돌파" || s.ptype === "급락 반등"), holdA = recentDone.filter(s => s.ptype === "직행" || s.ptype === "계단"), failA = recentDone.filter(s => s.ptype === "돌파 실패");
+  const flowChip = recentDone.length ? `<button type="button" class="flowchip" data-trendev aria-expanded="${state.trendEv}" title="최근 ${recentDone.length}종목의 시가 이탈 여부">시가 이탈 후 재돌파 <b>${reA.length}</b>/${recentDone.length}<span class="ev-btn-t">근거 보기 ${state.trendEv ? "▴" : "▾"}</span></button>` : "";
+  const trendEv = recentDone.length && state.trendEv ? `<div class="ev-wrap trend-ev">${[[FLOW_GROUPS[0], reA], [FLOW_GROUPS[1], holdA], [FLOW_GROUPS[2], failA]].map(([g, a]) => evBlock(g, a)).join("")}</div>` : "";
+  const head = `<div class="ch-head"><div class="ch-top"><div class="ch-t"><i class="sn">5</i><b>신규주 트렌드</b><span class="basis-badge">최근 ${TREND_COUNT}종목 기준</span><span>${items.length ? `${items[0].listed.replace(/-/g, ".")} ~ ${items[items.length - 1].listed.slice(5).replace("-", ".")} · ` : ""}${M.desc} · ${nNote(items.length, total, grp)}</span></div>${flowChip}</div>${
+    seg("trend", state.trend, TREND_METRICS.map(m => [m.key, m.tab]))}</div>${trendEv}`;
   if (!items.length) { box.innerHTML = head + `<div class="ch-empty">조건에 맞는 상장 종목이 없습니다.</div>`; return; }
 
   const vs = items.map(s => s[k]), nBars = items.length + (next ? 1 : 0);
@@ -1279,6 +1311,7 @@ function renderTrend(list) {
   const rMed = median(recent), pMed = prev.length >= 3 ? median(prev) : null, aMed = median(vs), d = pMed == null ? null : rMed - pMed;
   const upN = a => a.filter(v => v > 0).length;
   const isDip = k === "dipVsOpen";
+  const showDip = k === "highVsOpen", isRe = s => s.ptype === "눌림 돌파" || s.ptype === "급락 반등";   // 시가 이탈 후 재돌파한 종목
   const rateText = a => isDip ? `${a.filter(v => v < PATH.dip).length} / ${a.length} 눌림 ${-PATH.dip}% 초과` : `${upN(a)} / ${a.length} 상승`;
   // 유형 집계: 최근 TREND_COUNT종목과 그 전 TREND_COUNT종목
   const done = byDate(list.filter(s => !s.upcoming));
@@ -1288,15 +1321,18 @@ function renderTrend(list) {
   const chip = (label, v, sub) => `<div><small>${label}</small><b class="${cls(v)}">${v == null ? "-" : pct(v)}</b><em>${sub}</em></div>`;
   const sum = `<div class="tr-sum">${chip(`최근 ${recent.length}개 중앙값`, rMed, rateText(recent))}${
     chip(`그 전 ${prev.length}개 중앙값`, pMed, prev.length ? rateText(prev) : "표본 부족")}${
-    `<div><small>그 전 5개 대비</small><b class="${cls(d)}">${d == null ? "-" : (d >= 0 ? "📈 +" : "📉 -") + Math.abs(d).toFixed(1) + "%p"}</b><em>최근 분위기 변화</em></div>`}${
-    chip(`최근 ${vs.length}종목 중앙값`, aMed, rateText(vs))}</div>` + mix;
+    `<div><small>그 전 5개 대비</small><b class="${cls(d)}">${d == null ? "-" : (d >= 0 ? "+" : "-") + Math.abs(d).toFixed(1) + "%p"}</b><em>최근 분위기 변화</em></div>`}${
+    chip(`최근 ${vs.length}종목 중앙값`, aMed, rateText(vs))}</div>` + (showDip ? (() => { const a = items.filter(x => x.ptype), n = a.filter(isRe).length, hd = a.filter(x => x.ptype === "직행" || x.ptype === "계단").length;
+      return a.length ? `<p class="tr-note">시가 이탈 후 재돌파 <b>${n}</b>종목 · 시가를 지키며 고가로 <b>${hd}</b>종목 · 돌파 실패 <b>${a.length - n - hd}</b>종목 <em>(최근 ${a.length}종목)</em></p>` : ""; })() : "") + mix;
 
   // 세로 범위: 극단값 하나가 전체를 누르지 않도록 상위 25% 지점의 1.8배까지만 보이게 하고, 넘는 막대는 잘라서 값을 적는다
   const sv = [...vs].sort((a, b) => a - b), q = p => sv[Math.min(sv.length - 1, Math.floor(p * sv.length))];
   const F = M.floor || 60, hi0 = Math.max(Math.min(20, F), Math.min(sv[sv.length - 1], Math.max(F, q(0.75) * 1.8))), lo0 = Math.min(-Math.min(10, F), Math.max(sv[0], -80));
+  const dips = showDip ? items.filter(s => s.dipVsOpen != null && s.dipVsOpen <= PATH.dip) : [];
+  const lo0b = dips.length ? Math.min(lo0, Math.max(-35, Math.min(...dips.map(s => s.dipVsOpen))) - 2) : lo0;
   const W = 720, H = 190, padL = 44, padR = 14, top = 22, bot = 30;
-  const span0 = hi0 - lo0, step = (() => { const raw = span0 / 4, p = Math.pow(10, Math.floor(Math.log10(raw))), m = raw / p; return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p; })();
-  const lo = Math.floor(lo0 / step) * step, hi = Math.ceil(hi0 / step) * step, span = hi - lo;
+  const span0 = hi0 - lo0b, step = (() => { const raw = span0 / 4, p = Math.pow(10, Math.floor(Math.log10(raw))), m = raw / p; return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p; })();
+  const lo = Math.floor(lo0b / step) * step, hi = Math.ceil(hi0 / step) * step, span = hi - lo;
   const slot = (W - padL - padR) / nBars, bw = Math.min(26, slot * 0.64), cx = i => padL + slot * (i + 0.5);
   const y = v => H - bot - (v - lo) / span * (H - top - bot), f = v => v.toFixed(1);
   const ticks = []; for (let t = lo; t <= hi + 1e-9; t += step) ticks.push(t);
@@ -1312,22 +1348,28 @@ function renderTrend(list) {
     const bars = items.map((s, i) => { const v = s[k], vv = Math.max(lo, Math.min(hi, v)), y0 = y(0), y1 = y(vv), t = num0(v), len = t.length * 5.4 + 2, pos = v >= 0;
     const out = (pos ? (y1 - 3) - (top - 12) : (H - bot + 2) - (y1 + 3)) >= len, tx = f(cx(i) + 3.4);
     const ty = f(pos ? (out ? y1 - 3 : y1 + 4) : (out ? y1 + 3 : y1 - 4)), anchor = pos === out ? "start" : "end";
-    return `<rect class="${v > 0 ? "bu" : v < 0 ? "bd" : "bz"}${i >= items.length - w ? " now" : ""}" x="${f(cx(i) - bw / 2)}" y="${f(Math.min(y0, y1))}" width="${f(bw)}" height="${f(Math.max(1.5, Math.abs(y1 - y0)))}" rx="2"/>`; }).join("");
+    return `<rect class="${v > 0 ? "bu" : v < 0 ? "bd" : "bz"}${i >= items.length - w ? " now" : ""}${showDip && isRe(s) ? " rebar" : ""}" x="${f(cx(i) - bw / 2)}" y="${f(Math.min(y0, y1))}" width="${f(bw)}" height="${f(Math.max(1.5, Math.abs(y1 - y0)))}" rx="2"/>`; }).join("");
   // 마우스를 올릴 칸: 막대가 낮거나 선·점에 가려도 종목마다 세로 한 칸 전체가 반응한다
-  const hits = items.map((s, i) => `<rect class="hit" x="${f(padL + slot * i)}" y="${top - 4}" width="${f(slot)}" height="${H - bot - top + 4}" data-ct-name="${attr(s.name)}" data-ct-meta="${s.listed} 상장 · ${M.desc}${s.hedge ? " · 헷지 작동일" : ""}" data-ct-val="${pct(s[k])}" data-ct-cls="${cls(s[k])}"/>`).join("");
+  const hits = items.map((s, i) => `<rect class="hit" x="${f(padL + slot * i)}" y="${top - 4}" width="${f(slot)}" height="${H - bot - top + 4}" data-ct-name="${attr(s.name)}" data-ct-meta="${s.listed} 상장 · ${M.desc}${s.hedge ? " · 헷지 작동일" : ""}${showDip && s.dipVsOpen != null && s.dipVsOpen <= PATH.dip ? ` · 시가 ${pct(s.dipVsOpen)}까지 눌림${isRe(s) ? " 후 재돌파" : ""}` : showDip && s.ptype ? " · 시가 이탈 없이 상승" : ""}" data-ct-val="${pct(s[k])}" data-ct-cls="${cls(s[k])}"/>`).join("");
   const pts = roll.map((v, i) => v == null ? null : [cx(i), y(Math.max(lo, Math.min(hi, v)))]).filter(Boolean);
   const lastRoll = roll[roll.length - 1], lp = pts[pts.length - 1];
+  // 눌림 꼬리: 시가 아래로 가장 많이 밀린 폭(−3% 이하). 시가를 되찾아 돌파한 종목은 초록 막대 테두리 + 꼬리 끝 점으로 구분
+  const dipMk = !showDip ? "" : items.map((s, i) => {
+    if (s.dipVsOpen == null || s.dipVsOpen > PATH.dip) return "";
+    const yy = y(Math.max(lo, s.dipVsOpen)), c = f(cx(i)), re = isRe(s);
+    return `<g class="dipw${re ? " re" : ""}"><line x1="${c}" x2="${c}" y1="${f(y(0))}" y2="${f(yy)}"/><line x1="${f(cx(i) - 5)}" x2="${f(cx(i) + 5)}" y1="${f(yy)}" y2="${f(yy)}"/>${re ? `<circle cx="${c}" cy="${f(yy)}" r="3.4"/>` : ""}</g>`; }).join("");
+  const dipLg = showDip && dips.length ? `<span><i class="lg dipl"></i>최대 눌림 (아래 꼬리, 시가 대비)</span>${items.some(isRe) ? `<span><i class="lg rebl"></i>시가 이탈 후 재돌파 (초록 테두리)</span>` : ""}` : "";
   const hedgeMk = items.map((s, i) => s.hedge ? `<g class="hmk"><rect x="${f(cx(i) - 8)}" y="2" width="16" height="13" rx="2"/><text x="${f(cx(i))}" y="12" text-anchor="middle">헷</text></g>` : "").join("");
   const hedgeLg = items.some(s => s.hedge) ? `<span><i class="lg hedgeb"></i>헷지 작동일 (주도주일 + 지수 약세)</span>` : "";
   const pend = next ? `<rect class="pend" x="${f(cx(items.length) - bw / 2)}" y="${f(y(Math.min(hi, step * 1.4)))}" width="${f(bw)}" height="${f(y(0) - y(Math.min(hi, step * 1.4)))}" rx="2"/><text class="pendq" x="${f(cx(items.length))}" y="${f(y(0) - (y(0) - y(Math.min(hi, step * 1.4))) / 2 + 5)}" text-anchor="middle">?</text>` : "";
   const xl = items.map((s, i) => (i % tickStep === 0 && !(next && i >= items.length - 2)) || (!next && i === items.length - 1) ? `<text class="ax" x="${f(cx(i))}" y="${H - 18}" text-anchor="middle">${s.listed.slice(5).replace("-", ".")}</text>` : "").join("");
-  box.innerHTML = head + `<div class="ch-legend"><span><i class="lg dot"></i>상승</span><span><i class="lg dot down"></i>하락</span><span><i></i>최근 ${TREND_WINDOW}개 이동 중앙값</span>${hedgeLg}${
+  box.innerHTML = head + `<div class="ch-legend"><span><i class="lg dot"></i>상승</span><span><i class="lg dot down"></i>하락</span><span><i></i>최근 ${TREND_WINDOW}개 이동 중앙값</span>${hedgeLg}${dipLg}${
     next ? `<span><i class="lg box"></i>${esc(next.name)} · ${next.listed.slice(5).replace("-", "/")} 상장 예정</span>` : ""}</div>
     <div class="chart-wrap"><svg class="chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="상장일 순 신규주 수익률 흐름">
       <rect class="d2" x="${f(wx0)}" y="${top - 4}" width="${f(wx1 - wx0)}" height="${H - bot - top + 4}" rx="8"/>
       <text class="dl" x="${f(wx1 - 6)}" y="${top + 8}" text-anchor="end">최근 ${w}개</text>
       ${ticks.map(t => `<line class="${t === 0 ? "zero0" : "grid"}" x1="${padL}" x2="${W - padR}" y1="${f(y(t))}" y2="${f(y(t))}"/><text class="ax" x="${padL - 6}" y="${f(y(t) + 4)}" text-anchor="end">${t > 0 ? "+" : ""}${Math.round(t)}%</text>`).join("")}
-      ${months}${bars}${hedgeMk}${pend}
+      ${months}${bars}${dipMk}${hedgeMk}${pend}
       <path class="med" d="${pts.map((p, i) => `${i ? "L" : "M"}${f(p[0])} ${f(p[1])}`).join("")}"/>
       ${pts.map(p => `<circle class="pt" cx="${f(p[0])}" cy="${f(p[1])}" r="2.8"/>`).join("")}
       ${hits}
@@ -1364,7 +1406,7 @@ function cmpPane(list, kind) {
   const key = kind === "inst" ? "compInst" : "compGen", kindName = kind === "inst" ? "기관경쟁률" : "일반청약경쟁률";
   const all = ALL.filter(s => !s.upcoming && s[key] != null && s.openVsOffer != null), grp = isGrouped();
   const items = list.filter(s => !s.upcoming && s[key] != null && s.openVsOffer != null && s[key] > 0);
-  const head = `<div class="ch-head"><div class="ch-t"><b>청약경쟁률과 상장일 주가</b><span class="cm-kind">${kind === "inst" ? "기관" : "일반청약"}</span><span class="basis-badge">상장 ${items.length}종목</span><span>${nNote(items.length, all.length, grp)}</span></div></div>`;
+  const head = `<div class="ch-head"><div class="ch-t"><i class="sn">3</i><b>청약경쟁률과 상장일 주가</b><span class="cm-kind">${kind === "inst" ? "기관" : "일반청약"}</span><span class="basis-badge">상장 ${items.length}종목</span><span>${nNote(items.length, all.length, grp)}</span></div></div>`;
   if (!items.length) { return head + `<div class="ch-empty">조건에 맞는 종목 중 경쟁률이 입력된 상장 종목이 없습니다.</div>`; }
 
   const xs = items.map(s => s[key]), ys = items.map(s => s.openVsOffer), rho = items.length < 3 ? null : spearman(xs, ys);   // 점 2개는 상관이 항상 ±1 이라 계산하지 않는다
@@ -1392,12 +1434,16 @@ function cmpPane(list, kind) {
   const arrows = ends.map(s => { const v0 = s.openVsOffer, v1 = s[endKey], c = v1 >= v0 ? "up" : "down", x = f(X(s[key]));
     return Math.abs(v1 - v0) < 0.5 ? "" : `<line class="carr ${c}" x1="${x}" x2="${x}" y1="${f(Y(v0))}" y2="${f(Y(v1) + (v1 >= v0 ? 4 : -4))}" marker-end="url(#ah-${c}-${kind})"/>`; }).join("");
   const defs = endKey ? ["up", "down"].map(c => `<marker id="ah-${c}-${kind}" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="ah ${c}" d="M0 0 L8 4 L0 8 Z"/></marker>`).join("") : "";
+  // 흐름 유형 고리: 시가 이탈 후 재돌파(초록) · 시가를 지키며 고가로(분홍) · 돌파 실패(파랑). 점 뒤에 겹쳐 그려 상승/하락 색과 섞이지 않게 한다
+  const FL = { "눌림 돌파": "dip", "급락 반등": "dip", "직행": "hold", "계단": "hold", "돌파 실패": "fail" };
+  const flowRing = items.map(s => FL[s.ptype] ? `<circle class="flring ${FL[s.ptype]}" cx="${f(X(s[key]))}" cy="${f(Y(s.openVsOffer))}" r="8"/>` : "").join("");
+  const flowLg = items.some(s => FL[s.ptype]) ? `<span><i class="lg fr dip"></i>시가 이탈 후 재돌파</span><span><i class="lg fr hold"></i>시가 지키며 고가로</span><span><i class="lg fr fail"></i>돌파 실패</span>` : "";
   const dots = items.map(s => { const v = s.openVsOffer, c = v > 0 ? "up" : v < 0 ? "down" : "flat";
-    return `<circle class="cdot chit ${c}${s.bandPos && s.bandPos !== "상단 이상" ? " ring" : ""}" cx="${f(X(s[key]))}" cy="${f(Y(v))}" r="5" data-ct-name="${attr(s.name)}" data-ct-meta="${s.listed} 상장 · ${kindName} ${fx(s[key])}:1${s.bandPos ? " · 공모가 " + s.bandPos : ""}" data-ct-val="공모가 대비 시가 ${pct(v)}" data-ct-cls="${c}"/>`; }).join("");
+    return `<circle class="cdot chit ${c}${s.bandPos && s.bandPos !== "상단 이상" ? " ring" : ""}" cx="${f(X(s[key]))}" cy="${f(Y(v))}" r="5" data-ct-name="${attr(s.name)}" data-ct-meta="${s.listed} 상장 · ${kindName} ${fx(s[key])}:1${s.bandPos ? " · 공모가 " + s.bandPos : ""}${s.ptype ? " · " + s.ptype + (s.dipVsOpen != null && s.dipVsOpen <= PATH.dip ? ` (시가 ${pct(s.dipVsOpen)}까지 눌림)` : "") : ""}" data-ct-val="공모가 대비 시가 ${pct(v)}" data-ct-cls="${c}"/>`; }).join("");
   return head + `<div class="ch-legend"><span><i class="lg dot"></i>갭상승</span><span><i class="lg dot down"></i>갭하락</span>${endKey ? `<span class="arrlg">↑↓ 시가 → ${state.carr === "high" ? "고가" : "종가"}</span>` : ""}${
-    items.some(s => s.bandPos && s.bandPos !== "상단 이상") ? `<span><i class="lg ring"></i>밴드 상단 미만 확정</span>` : ""}<span style="color:var(--faint)">세로: 공모가 대비 시가 · 가로: ${kindName}(로그)</span></div>
+    items.some(s => s.bandPos && s.bandPos !== "상단 이상") ? `<span><i class="lg ring"></i>밴드 상단 미만 확정</span>` : ""}${flowLg}<span style="color:var(--faint)">세로: 공모가 대비 시가 · 가로: ${kindName}(로그)</span></div>
     <div class="cm-grid"><div class="chart-wrap"><svg class="chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${kindName}와 공모가 대비 시가의 산점도">
-      <defs>${defs}</defs>${grid}${arrows}${dots}
+      <defs>${defs}</defs>${grid}${arrows}${flowRing}${dots}
     </svg></div>${sum}</div>`;
 }
 
@@ -1407,6 +1453,9 @@ const FLOW_GROUPS = [
   { key: "hold", name: "시가 지키며 고가로", sub: "직행 + 계단", types: ["직행", "계단"], tc: "t-go" },
   { key: "fail", name: "돌파 실패", sub: `고가가 시가보다 ${PATH.breakout}% 못 오름`, types: ["돌파 실패"], tc: "t-fail" },
 ];
+// 근거 보기: 그룹별로 어떤 종목이 들어갔는지 (눌림 · 시가→고가 · 종가)
+const evRow = s => `<li><b>${esc(s.name)}</b><small>${s.listed.slice(5).replace("-", "/")}</small><span>눌림 <em class="${cls(s.dipVsOpen)}">${pct(s.dipVsOpen)}</em></span><span>고가 <em class="${cls(s.highVsOpen)}">${pct(s.highVsOpen)}</em></span><span>종가 <em class="${cls(s.closeVsOpen)}">${pct(s.closeVsOpen)}</em></span></li>`;
+const evBlock = (g, a) => `<div class="ev-g"><h5><i class="ptype ${g.tc}">${g.name}</i> <small>${a.length}종목</small></h5>${a.length ? `<ul>${a.map(evRow).join("")}</ul>` : `<p class="fl-sub">없음</p>`}</div>`;
 function flowStats(a) {
   const v = k => a.map(s => s[k]).filter(x => x != null);
   const dn = v("dipVsOpen"), hi = v("highVsOpen"), cl = v("closeVsOpen"), n2 = v("close2VsClose1"), g2 = v("open2VsClose1");
@@ -1428,6 +1477,18 @@ function renderFlow(list) {
         ${cell("시가→종가", pct(t.cl), cls(t.cl), `상승 마감 ${t.up == null ? "-" : t.up.toFixed(0)}%`)}
         ${cell("다음날 종가", pct(t.n2), cls(t.n2), t.n2n ? `전일 대비 · 상승 ${t.n2up.toFixed(0)}% (${t.n2n}종목)` : "")}
       </div>` : `<p class="fl-sub">해당 종목 없음</p>`}</div>`; };
+  // 공통점: 그룹별로 상장 때 조건이 어땠는지 (중앙값 · 많이 나온 테마)
+  const mv = (a, k) => median(a.map(x => x[k]).filter(v => v != null));
+  const topTheme = a => { const c = {}; a.forEach(x => { const t = x.themes && x.themes[0]; if (t) c[t] = (c[t] || 0) + 1; });
+    const e = Object.entries(c).sort((x, y) => y[1] - x[1]).filter(x => x[1] >= 2).slice(0, 2); return e.length ? e.map(([t, n]) => `${esc(t.replace(/\(.*$/, ""))} ${n}`).join(", ") : "고르게 분산"; };
+  const com = [["유통시총", g => { const v = mv(g.a, "floatCap"); return v == null ? "-" : won(v) + "억"; }],
+    ["공모주 비중", g => { const v = mv(g.a, "ipoShare"); return v == null ? "-" : v.toFixed(0) + "%"; }],
+    ["일반청약", g => { const v = mv(g.a, "compGen"); return v == null ? "-" : compTxt(v) + ":1"; }],
+    ["시초 갭", g => pct(mv(g.a, "openVsOffer"))],
+    ["많은 테마", g => topTheme(g.a)]];
+  const short = { dip: "재돌파", hold: "지킴", fail: "실패" };
+  const commonBox = `<div class="fl-card fl-com" aria-label="그룹별 공통점"><div class="fc-grid"><span class="fc-h fc-t">공통점</span>${grp.map(g => `<span class="fc-h"><i class="ptype ${g.tc}" title="${g.name}">${short[g.key]}</i></span>`).join("")}${
+    com.map(([l, fn]) => `<span class="fc-k">${l}</span>${grp.map(g => `<span class="fc-v">${g.a.length ? fn(g) : "-"}</span>`).join("")}`).join("")}</div><small class="fc-foot">각 그룹 중앙값 기준 · 재돌파 = 시가 이탈 후 재돌파</small></div>`;
   const A = grp[0].st, B = grp[1].st;
   let note = "";
   if (A.cn >= 3 && B.cn >= 3) {
@@ -1435,9 +1496,10 @@ function renderFlow(list) {
     note = `상장일 시가→종가 중앙값은 시가 이탈 후 재돌파 <b class="${cls(A.cl)}">${pct(A.cl)}</b>, 시가를 지킨 흐름 <b class="${cls(B.cl)}">${pct(B.cl)}</b> (차이 ${d > 0 ? "+" : ""}${d.toFixed(1)}%p). `
       + (pc < 0.05 ? `우연으로 보기 어려운 차이입니다 (p=${pc.toFixed(3)}).` : `다만 표본이 적어 우연일 수 있는 차이입니다 (p=${pc.toFixed(2)}).`);
   }
-  box.innerHTML = `<div class="fl-head"><h3>시가 이탈 여부별 흐름 통계</h3><span class="pill">${done.length}종목 기준</span>
-      <span class="fl-hint">시가 아래로 밀렸다가 시가를 되찾은 종목과, 시가를 지키며 고가로 간 종목의 이후 흐름을 비교합니다</span></div>
-    <div class="fl-cards">${grp.map(card).join("")}</div>${note ? `<p class="fl-note">${note}</p>` : ""}`;
+  box.innerHTML = `<div class="fl-head"><div class="fl-title"><i class="sn">6</i><h3>시가 이탈 여부별 흐름 통계</h3><span class="basis-badge">${done.length}종목 기준</span>
+      <p class="fl-hint">시가 아래로 밀렸다가 시가를 되찾은 종목과, 시가를 지키며 고가로 간 종목의 이후 흐름을 비교합니다</p>
+      </div><button type="button" class="ev-btn" data-flowev aria-expanded="${state.flowEv}">근거 보기 <span aria-hidden="true">${state.flowEv ? "▴" : "▾"}</span></button></div>
+    <div class="fl-cards">${grp.map(card).join("")}${commonBox}</div>${state.flowEv ? `<div class="ev-wrap">${grp.map(g => evBlock(g, g.a)).join("")}</div>` : ""}${note ? `<p class="fl-note">${note}</p>` : ""}`;
 }
 
 function renderCompare(list) {
@@ -1611,7 +1673,7 @@ function renderVerdict() {
         `주도주일: 거래대금 ${tvText(HEDGE.tv)}↑ · 시가→고가 +${HEDGE.brk}%↑ · 고가→종가 ${HEDGE.gap}% 이내 / 지수 약세: 전일비 ${HEDGE.idx}%↓ 또는 장중 ${HEDGE.idxOC}%↓`);
   const todayStr = new Date().toLocaleDateString("sv-SE"), ups = ALL.filter(s => s.upcoming).sort((x, y) => x.listed < y.listed ? -1 : 1), nx = ups.find(s => s.listed >= todayStr) || ups[0];
   const dd = nx ? Math.round((new Date(nx.listed + "T00:00:00") - new Date(todayStr + "T00:00:00")) / 864e5) : null;
-  box.innerHTML = `<div class="vhead"><b>신규주 트렌드 요약</b><span class="basis-badge">최근 ${TREND_COUNT}종목 기준</span>${
+  box.innerHTML = `<div class="vhead"><i class="sn">1</i><b>신규주 트렌드 요약</b><span class="basis-badge">최근 ${TREND_COUNT}종목 기준</span>${
     nx ? `<span class="vnext">다음 상장 <b>${esc(nx.name)}</b> · ${nx.listed.slice(5).replace("-", "/")}${dd != null && dd >= 0 ? ` (D-${dd})` : ""}</span>` : ""}</div>
     <div class="vcols">${c1}${c2}${c3}${c4}</div>`;
 }
@@ -1723,9 +1785,9 @@ function renderInsights() {
       <div class="itop"><span class="ibadge${c.p < INS.pStrong ? " strong" : ""}">${c.p < INS.pStrong ? "근거 뚜렷" : "참고"} · p ${c.p < 0.001 ? "&lt;0.001" : "=" + P(c.p)}</span>${fits ? `<span class="ifit">다음 상장 ${esc(nx.name)} 해당</span>` : ""}</div>
       <strong>${esc(c.sub.label)}은 ${better ? o.up : o.down}</strong>
       <p>${esc(c.sub.label.replace(/ 종목$/, ""))} <span class="ivs">${cmp(c.sub.med, c.sub.hit, c.sub.n)}</span> <i>vs</i> ${esc(c.oth.label.replace(/ 종목$/, ""))} <span class="ivs">${cmp(c.oth.med, c.oth.hit, c.oth.n)}</span></p>
-      <em>중앙값 비교 · n = ${c.sub.n} / ${c.oth.n}${c.stable == null ? " · 시기별 검증 불가(표본 부족)" : " · 앞·뒤 시기 모두 같은 방향"}</em></article>`;
+    </article>`;
   };
-  box.innerHTML = `<div class="vhead"><b>데이터가 말하는 패턴</b><span class="basis-badge">상장 ${R.n}종목 분석</span><span class="vnext">조건별로 나눠 비교해 우연으로 보기 어려운 차이만 올립니다</span></div>
+  box.innerHTML = `<div class="vhead"><i class="sn">2</i><b>데이터가 말하는 패턴</b><span class="basis-badge">상장 ${R.n}종목 분석</span><span class="vnext">조건별로 나눠 비교해 우연으로 보기 어려운 차이만 올립니다</span></div>
     ${R.list.length ? `<div class="icards">${R.list.map(card).join("")}</div>` : `<p class="inone">아직 뚜렷한 차이가 없습니다. 종목이 쌓이면 자동으로 다시 찾습니다.</p>`}
     <p class="inote">${R.tests}개 조합을 검정했습니다. 우연만으로도 p&lt;0.05가 약 ${Math.max(1, Math.round(R.tests * 0.05))}개는 나올 수 있어 "참고"는 가볍게, 표본이 쌓일수록 믿을 만해집니다.</p>`;
 }
@@ -1931,7 +1993,8 @@ if (typeof document !== "undefined") {
   window.addEventListener("resize", () => { if (window.innerWidth !== lastWidth) { lastWidth = window.innerWidth; closePop(); } });
   document.querySelector(".table-box").addEventListener("scroll", closePop);
 
-  document.getElementById("trendbox").addEventListener("click", e => { const b = e.target.closest("[data-trend]"); if (b) { state.trend = b.dataset.trend; render(); } });
+  document.getElementById("trendbox").addEventListener("click", e => { const b = e.target.closest("[data-trend]"); if (b) { state.trend = b.dataset.trend; render(); return; } if (e.target.closest("[data-trendev]")) { state.trendEv = !state.trendEv; render(); } });
+  document.getElementById("flowbox").addEventListener("click", e => { if (e.target.closest("[data-flowev]")) { state.flowEv = !state.flowEv; render(); return; } });
   const setCmp = e => { const b = e.target.closest("[data-cmp]"); if (!b || state.cmp === b.dataset.cmp) return; closePop(); state.cmp = b.dataset.cmp; delete state.filters.comp; if (state.sort === "comp") { state.sort = "listed"; state.dir = -1; }
     document.querySelectorAll("#stocks th .mini-seg button").forEach(x => x.setAttribute("aria-pressed", x.dataset.cmp === state.cmp)); render(); };
   document.getElementById("cmpbox").addEventListener("click", setCmp);
