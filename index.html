@@ -661,6 +661,9 @@ br.mbr { display: none; }
 .icard p .ivs { white-space: nowrap; } .icard p .ivs b { margin: 0 4px 0 2px; font-weight: 800; } .icard p b.up { color: var(--up); } .icard p b.down { color: var(--down); }
 .icard p .ihit { font-size: 12px; color: var(--faint); } .icard p i { font-style: normal; color: var(--faint); margin: 0 2px; }
 .icard em { display: block; margin-top: 6px; font-style: normal; font-size: 11.5px; color: var(--faint); }
+.idet { margin-top: 6px; } .idet > summary { display: inline-block; cursor: pointer; list-style: none; font-size: 11.5px; font-weight: 800; color: var(--faint); border-bottom: 1px dashed var(--faint); }
+.idet > summary::-webkit-details-marker { display: none; } .idet > summary::after { content: " ▾"; } .idet[open] > summary::after { content: " ▴"; } .idet > summary:hover { color: var(--text); }
+.icard .idet em { margin-top: 4px; } .insights .idet .inote { margin: 4px 2px 0; }
 .insights .inone { margin: 4px 0 0; font-size: 13.5px; color: var(--muted); }
 .insights .inote { margin: 10px 2px 0; font-size: 12px; line-height: 1.55; color: var(--faint); word-break: keep-all; }
 @media (max-width: 900px) { .icards { grid-template-columns: 1fr; } }
@@ -1775,11 +1778,11 @@ function renderInsights() {
       <div class="itop"><span class="ibadge${c.p < INS.pStrong ? " strong" : ""}">${c.p < INS.pStrong ? "근거 뚜렷" : "참고"} · p ${c.p < 0.001 ? "&lt;0.001" : "=" + P(c.p)}</span>${fits ? `<span class="ifit">다음 상장 ${esc(nx.name)} 해당</span>` : ""}</div>
       <strong>${esc(c.sub.label)}은 ${better ? o.up : o.down}</strong>
       <p>${esc(c.sub.label.replace(/ 종목$/, ""))} <span class="ivs">${cmp(c.sub.med, c.sub.hit, c.sub.n)}</span> <i>vs</i> ${esc(c.oth.label.replace(/ 종목$/, ""))} <span class="ivs">${cmp(c.oth.med, c.oth.hit, c.oth.n)}</span></p>
-      <em>중앙값 비교 · n = ${c.sub.n} / ${c.oth.n}${c.stable == null ? " · 시기별 검증 불가(표본 부족)" : " · 앞·뒤 시기 모두 같은 방향"}</em></article>`;
+      <details class="idet"><summary>근거 보기</summary><em>중앙값 비교 · n = ${c.sub.n} / ${c.oth.n}${c.stable == null ? " · 시기별 검증 불가(표본 부족)" : " · 앞·뒤 시기 모두 같은 방향"}</em></details></article>`;
   };
   box.innerHTML = `<div class="vhead"><b>데이터가 말하는 패턴</b><span class="basis-badge">상장 ${R.n}종목 분석</span><span class="vnext">조건별로 나눠 비교해 우연으로 보기 어려운 차이만 올립니다</span></div>
     ${R.list.length ? `<div class="icards">${R.list.map(card).join("")}</div>` : `<p class="inone">아직 뚜렷한 차이가 없습니다. 종목이 쌓이면 자동으로 다시 찾습니다.</p>`}
-    <p class="inote">${R.tests}개 조합을 검정했습니다. 우연만으로도 p&lt;0.05가 약 ${Math.max(1, Math.round(R.tests * 0.05))}개는 나올 수 있어 "참고"는 가볍게, 표본이 쌓일수록 믿을 만해집니다.</p>`;
+    <details class="idet inote-box"><summary>검정 방법 보기</summary><p class="inote">${R.tests}개 조합을 검정했습니다. 우연만으로도 p&lt;0.05가 약 ${Math.max(1, Math.round(R.tests * 0.05))}개는 나올 수 있어 "참고"는 가볍게, 표본이 쌓일수록 믿을 만해집니다.</p></details>`;
 }
 
 // 상장 예정 종목 브리핑: 곧 상장할 종목과 같은 테마로 먼저 상장했던 종목들의 첫 이틀 흐름을 보여준다
