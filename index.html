@@ -664,6 +664,22 @@ br.mbr { display: none; }
 .insights .inone { margin: 4px 0 0; font-size: 13.5px; color: var(--muted); }
 .insights .inote { margin: 10px 2px 0; font-size: 12px; line-height: 1.55; color: var(--faint); word-break: keep-all; }
 @media (max-width: 900px) { .icards { grid-template-columns: 1fr; } }
+.hedge-tag { display: inline-block; margin-left: 6px; padding: 0 6px; border: 2px solid var(--ink); background: #4d9fff; color: #111; font-size: 11px; font-weight: 900; line-height: 1.5; vertical-align: 2px; white-space: nowrap; box-shadow: 2px 2px 0 var(--shadow); cursor: help; }
+.chart-svg .hmk rect { fill: #4d9fff; stroke: var(--ink); stroke-width: 1.5; } .chart-svg .hmk text { fill: #111; font-size: 9.5px; font-weight: 900; }
+.ch-legend i.lg.hedgeb { width: 10px; height: 10px; border-radius: 2px; background: #4d9fff; border: 1.5px solid var(--ink); vertical-align: -1px; }
+.verdict .vcols { grid-template-columns: repeat(auto-fit, minmax(235px, 1fr)); }
+.flowbox { margin-bottom: 18px; } .flowbox[hidden] { display: none; }
+.fl-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 12px; } .fl-head h3 { margin: 0; font-size: 17px; }
+.fl-hint { font-size: 12.5px; color: var(--muted, #aaa); }
+.fl-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.fl-card { background: var(--surface-2); border: 3px solid var(--ink); border-radius: 6px; box-shadow: 4px 4px 0 var(--shadow); padding: 11px 14px 13px; min-width: 0; }
+.fl-card h4 { margin: 0 0 2px; font-size: 14px; } .fl-card h4 .ptype { font-style: normal; font-size: 13px; }
+.fl-sub { margin: 2px 0 6px; font-size: 12px; color: var(--muted, #aaa); }
+.fl-n { font-size: 13px; margin-bottom: 8px; } .fl-n b { font-size: 26px; margin-right: 3px; } .fl-n small { color: var(--muted, #aaa); }
+.fl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; }
+.fl-m { display: flex; flex-direction: column; min-width: 0; } .fl-m span { font-size: 11.5px; color: var(--muted, #aaa); } .fl-m b { font-size: 18px; } .fl-m small { font-size: 11px; color: var(--muted, #aaa); }
+.fl-note { margin: 12px 2px 0; font-size: 13px; line-height: 1.6; }
+@media (max-width: 900px) { .fl-cards { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -705,6 +721,8 @@ br.mbr { display: none; }
     <section class="chartbox" id="trendbox" aria-label="상장일 순 신규주 트렌드"></section>
   </div>
 
+  <section class="chartbox flowbox" id="flowbox" aria-label="시가 이탈 여부별 흐름 통계"></section>
+
   <section class="qf" aria-label="빠른 필터">
     <div class="qf-head">
       <span class="qf-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8.5V19l-4 2v-7.5z"/></svg>빠른 필터</span>
@@ -744,6 +762,11 @@ fetch("https://leeminwon.goatcounter.com/counter/TOTAL.json").then(r => r.ok ? r
 <script>
 // ── 설정 ─────────────────────────────────────────────────────────────
 const OPEN_HIGH_PCT = 1;              // 고가가 시가 대비 이 % 이내면 "시가고가"(시가가 곧 고점)로 본다
+// 주도주일 · 헷지 판정 기준 (상장일). 숫자만 바꾸면 판정과 라벨이 함께 바뀐다
+//  주도주일 = 거래대금이 크게 터지고(tv, 억원) · 시가에서 크게 올랐고(brk, 시가→고가 %) · 종가가 고가에서 멀지 않은 날(gap, 고가→종가 % 이내)
+//  지수 약세 = 소속 시장 지수가 전일 대비 idx(%) 이하이거나, 장중(시가→종가) idxOC(%) 이하
+//  헷지 작동 = 주도주일이면서 같은 날 지수가 약했던 날 (시장이 빠지는 날 돈이 신규주로 몰림)
+const HEDGE = { tv: 10000, brk: 10, gap: -20, idx: -0.5, idxOC: -1.0 };
 const LATE_MINUTES = 9 * 60 + 30;    // 이 시각보다 늦게 나온 고점을 "장중 반전"으로 보고 강조한다 (09:30)
 
 // 조건 목록을 만드는 도우미. 숫자만 바꾸면 메뉴에 나오는 조건이 바뀐다.
@@ -883,6 +906,8 @@ function toStock(r) {
     bandLow: num(r["공모가밴드 하단"]), bandHigh: num(r["공모가밴드 상단"]),      // 희망 공모가 밴드
     compGen: num(r["일반청약경쟁률"]), compInst: num(r["기관경쟁률"]),            // 청약 경쟁률 (N : 1)
     preLow: num(r["고가전 저점"]), preLowTime: minutes(r["저점 시간"]),             // 상장일 고가를 찍기 전 최저가
+    market: (r["시장"] || "").trim() || "코스닥", tv: num(r["상장일 거래대금(억원)"]),           // 상장일 거래대금(억원)
+    kp: num(r["코스피 등락률(%)"]), kq: num(r["코스닥 등락률(%)"]), kpOC: num(r["코스피 장중(%)"]), kqOC: num(r["코스닥 장중(%)"]),   // 상장일 지수 등락(전일 대비 · 시가→종가)
     midHigh: num(r["조정 고점"]), midLow: num(r["조정 저점"]), midTime: minutes(r["조정 시간"]),   // 고가 전 가장 크게 밀린 구간
   };
   s.bandPos = (s.offer != null && s.bandLow != null && s.bandHigh != null) ? (s.offer >= s.bandHigh ? "상단 이상" : s.offer < s.bandLow ? "하단 미만" : "밴드 안") : null;
@@ -890,6 +915,12 @@ function toStock(r) {
   s.ipoShare = (s.ipoPct != null && s.floatPct) ? s.ipoPct / s.floatPct * 100 : null;   // 유통물량 중 공모주 비중
   s.openVsOffer = chg(s.open1, s.offer);       // 상장일 시가: 공모가 대비
   s.highVsOpen = chg(s.high1, s.open1);        // 상장일 고가: 시가 대비
+  s.hi2cl = chg(s.close1, s.high1);            // 상장일 종가: 고가 대비 (0에 가까울수록 고가 근처 마감)
+  const own = s.market === "코스피" ? "kp" : "kq";
+  s.idx = s[own]; s.idxOC = s[own + "OC"];     // 소속 시장 지수의 그날 등락
+  s.leader = (s.tv == null || s.highVsOpen == null || s.hi2cl == null) ? null : s.tv >= HEDGE.tv && s.highVsOpen >= HEDGE.brk && s.hi2cl >= HEDGE.gap;
+  s.idxWeak = s.idx == null ? null : s.idx <= HEDGE.idx || (s.idxOC != null && s.idxOC <= HEDGE.idxOC);
+  s.hedge = (s.leader == null || s.idxWeak == null) ? null : s.leader && s.idxWeak;
   s.dipVsOpen = chg(s.preLow, s.open1);        // 눌림: 고가 전 저점, 시가 대비 (0 이하)
   s.midPull = chg(s.midLow, s.midHigh);        // 중간 조정: 직전 고점 대비
   s.ptype = pathType(s);
@@ -950,6 +981,14 @@ function flowStory(s) {
   intra("④", d2, s.high2, s.high2VsOpen2, s.highTime2, s.close2);
   return L.join("\n") || "가격이 아직 입력되지 않았습니다.";
 }
+// 헷지 작동일 라벨: 종목명 옆에 붙이고, 올리면 근거 수치가 나온다
+const tvText = v => v >= 10000 ? (v / 10000).toFixed(1) + "조원" : won(v) + "억원";
+function hedgeStory(s) {
+  const mk = s.market === "코스피" ? "코스피" : "코스닥";
+  return [`상장일 거래대금 ${tvText(s.tv)}`, `시가→고가 ${pct(s.highVsOpen)} · 고가→종가 ${pct(s.hi2cl)} (종가가 고가 근처)`,
+    `${mk} 전일 대비 ${pct(s.idx)}${s.idxOC == null ? "" : " · 장중 " + pct(s.idxOC)}`, "→ 지수가 약한 날 신규주로 돈이 몰린 주도주일"].join("\n");
+}
+const hedgeTag = s => s.hedge ? `<span class="hedge-tag has-tip" tabindex="0" data-tip="${attr(hedgeStory(s))}" data-tip-title="${esc(s.name)} · 헷지 작동일">헷지</span>` : "";
 const BLANK = "(값 없음)";
 // 상장일 표시: 2026-12-11 (금)
 function dateLabel(listed) {
@@ -1171,7 +1210,7 @@ function mobileCard(s) {
   // 접힌 상태에서는 종목과 흐름 그래프만 보이고, 누르면 가격 정보(mbody)가 열린다
   return `<article class="mcard${s.upcoming ? " upcoming" : ""}${open ? " open" : ""}">
     <button class="mhead" type="button" data-card="${esc(key)}" aria-expanded="${open}">
-      <span class="minfo"><span class="name">${esc(s.name)}</span>
+      <span class="minfo"><span class="name">${esc(s.name)}</span>${s.hedge ? `<span class="hedge-tag">헷지</span>` : ""}
         <span class="mprice">${priceLine}</span>${themeHtml(s)}${s.bandPos ? `<span class="mband">${bandLabel(s)}</span>` : ""}${typeTag(s)}
         <span class="mdate">${dateLabel(s.listed)}<span class="chev" aria-hidden="true">▾</span></span></span>
       <span class="mspark">${spark(s, 190, 92, 10)}</span>
@@ -1275,18 +1314,20 @@ function renderTrend(list) {
     const ty = f(pos ? (out ? y1 - 3 : y1 + 4) : (out ? y1 + 3 : y1 - 4)), anchor = pos === out ? "start" : "end";
     return `<rect class="${v > 0 ? "bu" : v < 0 ? "bd" : "bz"}${i >= items.length - w ? " now" : ""}" x="${f(cx(i) - bw / 2)}" y="${f(Math.min(y0, y1))}" width="${f(bw)}" height="${f(Math.max(1.5, Math.abs(y1 - y0)))}" rx="2"/>`; }).join("");
   // 마우스를 올릴 칸: 막대가 낮거나 선·점에 가려도 종목마다 세로 한 칸 전체가 반응한다
-  const hits = items.map((s, i) => `<rect class="hit" x="${f(padL + slot * i)}" y="${top - 4}" width="${f(slot)}" height="${H - bot - top + 4}" data-ct-name="${attr(s.name)}" data-ct-meta="${s.listed} 상장 · ${M.desc}" data-ct-val="${pct(s[k])}" data-ct-cls="${cls(s[k])}"/>`).join("");
+  const hits = items.map((s, i) => `<rect class="hit" x="${f(padL + slot * i)}" y="${top - 4}" width="${f(slot)}" height="${H - bot - top + 4}" data-ct-name="${attr(s.name)}" data-ct-meta="${s.listed} 상장 · ${M.desc}${s.hedge ? " · 헷지 작동일" : ""}" data-ct-val="${pct(s[k])}" data-ct-cls="${cls(s[k])}"/>`).join("");
   const pts = roll.map((v, i) => v == null ? null : [cx(i), y(Math.max(lo, Math.min(hi, v)))]).filter(Boolean);
   const lastRoll = roll[roll.length - 1], lp = pts[pts.length - 1];
+  const hedgeMk = items.map((s, i) => s.hedge ? `<g class="hmk"><rect x="${f(cx(i) - 8)}" y="2" width="16" height="13" rx="2"/><text x="${f(cx(i))}" y="12" text-anchor="middle">헷</text></g>` : "").join("");
+  const hedgeLg = items.some(s => s.hedge) ? `<span><i class="lg hedgeb"></i>헷지 작동일 (주도주일 + 지수 약세)</span>` : "";
   const pend = next ? `<rect class="pend" x="${f(cx(items.length) - bw / 2)}" y="${f(y(Math.min(hi, step * 1.4)))}" width="${f(bw)}" height="${f(y(0) - y(Math.min(hi, step * 1.4)))}" rx="2"/><text class="pendq" x="${f(cx(items.length))}" y="${f(y(0) - (y(0) - y(Math.min(hi, step * 1.4))) / 2 + 5)}" text-anchor="middle">?</text>` : "";
   const xl = items.map((s, i) => (i % tickStep === 0 && !(next && i >= items.length - 2)) || (!next && i === items.length - 1) ? `<text class="ax" x="${f(cx(i))}" y="${H - 18}" text-anchor="middle">${s.listed.slice(5).replace("-", ".")}</text>` : "").join("");
-  box.innerHTML = head + `<div class="ch-legend"><span><i class="lg dot"></i>상승</span><span><i class="lg dot down"></i>하락</span><span><i></i>최근 ${TREND_WINDOW}개 이동 중앙값</span>${
+  box.innerHTML = head + `<div class="ch-legend"><span><i class="lg dot"></i>상승</span><span><i class="lg dot down"></i>하락</span><span><i></i>최근 ${TREND_WINDOW}개 이동 중앙값</span>${hedgeLg}${
     next ? `<span><i class="lg box"></i>${esc(next.name)} · ${next.listed.slice(5).replace("-", "/")} 상장 예정</span>` : ""}</div>
     <div class="chart-wrap"><svg class="chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="상장일 순 신규주 수익률 흐름">
       <rect class="d2" x="${f(wx0)}" y="${top - 4}" width="${f(wx1 - wx0)}" height="${H - bot - top + 4}" rx="8"/>
       <text class="dl" x="${f(wx1 - 6)}" y="${top + 8}" text-anchor="end">최근 ${w}개</text>
       ${ticks.map(t => `<line class="${t === 0 ? "zero0" : "grid"}" x1="${padL}" x2="${W - padR}" y1="${f(y(t))}" y2="${f(y(t))}"/><text class="ax" x="${padL - 6}" y="${f(y(t) + 4)}" text-anchor="end">${t > 0 ? "+" : ""}${Math.round(t)}%</text>`).join("")}
-      ${months}${bars}${pend}
+      ${months}${bars}${hedgeMk}${pend}
       <path class="med" d="${pts.map((p, i) => `${i ? "L" : "M"}${f(p[0])} ${f(p[1])}`).join("")}"/>
       ${pts.map(p => `<circle class="pt" cx="${f(p[0])}" cy="${f(p[1])}" r="2.8"/>`).join("")}
       ${hits}
@@ -1358,6 +1399,45 @@ function cmpPane(list, kind) {
     <div class="cm-grid"><div class="chart-wrap"><svg class="chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${kindName}와 공모가 대비 시가의 산점도">
       <defs>${defs}</defs>${grid}${arrows}${dots}
     </svg></div>${sum}</div>`;
+}
+
+// ── 시가 이탈 여부별 통계: 눌렸다가 시가를 되찾은 흐름 vs 시가를 지키며 고가로 간 흐름 ──
+const FLOW_GROUPS = [
+  { key: "dip", name: "시가 이탈 후 재돌파", sub: "눌림 돌파 + 급락 반등", types: ["눌림 돌파", "급락 반등"], tc: "t-dip" },
+  { key: "hold", name: "시가 지키며 고가로", sub: "직행 + 계단", types: ["직행", "계단"], tc: "t-go" },
+  { key: "fail", name: "돌파 실패", sub: `고가가 시가보다 ${PATH.breakout}% 못 오름`, types: ["돌파 실패"], tc: "t-fail" },
+];
+function flowStats(a) {
+  const v = k => a.map(s => s[k]).filter(x => x != null);
+  const dn = v("dipVsOpen"), hi = v("highVsOpen"), cl = v("closeVsOpen"), n2 = v("close2VsClose1"), g2 = v("open2VsClose1");
+  return { n: a.length, dip: median(dn), hi: median(hi), cl: median(cl), up: cl.length ? cl.filter(x => x > 0).length / cl.length * 100 : null,
+    cn: cl.length, n2: median(n2), n2n: n2.length, n2up: n2.length ? n2.filter(x => x > 0).length / n2.length * 100 : null, g2: median(g2), clV: cl, hiV: hi };
+}
+function renderFlow(list) {
+  const box = document.getElementById("flowbox"); if (!box) return;
+  const done = list.filter(s => s.ptype);
+  if (done.length < 3) { box.hidden = true; return; } box.hidden = false;
+  const grp = FLOW_GROUPS.map(g => ({ ...g, a: done.filter(s => g.types.includes(s.ptype)) })).map(g => ({ ...g, st: flowStats(g.a) }));
+  const cell = (label, v, c, extra = "") => `<div class="fl-m"><span>${label}</span><b class="${c}">${v}</b>${extra ? `<small>${extra}</small>` : ""}</div>`;
+  const card = g => { const t = g.st;
+    return `<div class="fl-card"><h4><i class="ptype ${g.tc}">${g.name}</i></h4><p class="fl-sub">${g.sub}</p>
+      <div class="fl-n"><b>${t.n}</b>종목 <small>(${(t.n / done.length * 100).toFixed(0)}%)</small></div>
+      ${t.n ? `<div class="fl-grid">
+        ${cell("최대 눌림", pct(t.dip), cls(t.dip), "시가 대비 · 중앙값")}
+        ${cell("시가→고가", pct(t.hi), cls(t.hi), "중앙값")}
+        ${cell("시가→종가", pct(t.cl), cls(t.cl), `상승 마감 ${t.up == null ? "-" : t.up.toFixed(0)}%`)}
+        ${cell("다음날 종가", pct(t.n2), cls(t.n2), t.n2n ? `전일 대비 · 상승 ${t.n2up.toFixed(0)}% (${t.n2n}종목)` : "")}
+      </div>` : `<p class="fl-sub">해당 종목 없음</p>`}</div>`; };
+  const A = grp[0].st, B = grp[1].st;
+  let note = "";
+  if (A.cn >= 3 && B.cn >= 3) {
+    const pc = mwP(A.clV, B.clV), d = A.cl - B.cl;
+    note = `상장일 시가→종가 중앙값은 시가 이탈 후 재돌파 <b class="${cls(A.cl)}">${pct(A.cl)}</b>, 시가를 지킨 흐름 <b class="${cls(B.cl)}">${pct(B.cl)}</b> (차이 ${d > 0 ? "+" : ""}${d.toFixed(1)}%p). `
+      + (pc < 0.05 ? `우연으로 보기 어려운 차이입니다 (p=${pc.toFixed(3)}).` : `다만 표본이 적어 우연일 수 있는 차이입니다 (p=${pc.toFixed(2)}).`);
+  }
+  box.innerHTML = `<div class="fl-head"><h3>시가 이탈 여부별 흐름 통계</h3><span class="pill">${done.length}종목 기준</span>
+      <span class="fl-hint">시가 아래로 밀렸다가 시가를 되찾은 종목과, 시가를 지키며 고가로 간 종목의 이후 흐름을 비교합니다</span></div>
+    <div class="fl-cards">${grp.map(card).join("")}</div>${note ? `<p class="fl-note">${note}</p>` : ""}`;
 }
 
 function renderCompare(list) {
@@ -1470,7 +1550,7 @@ function renderBody(list) {
   const storyAttr = s => ` data-tip="${attr(flowStory(s))}" data-tip-title="${esc(s.name)} 흐름"`;
   const head = s => `
     <td class="left date">${dateLabel(s.listed)}</td>
-    <td class="left">${nameHtml(s)}${s.upcoming ? "<br>" + upBadge(s) : s.bandPos ? `<br><span class="bandtag">${bandLabel(s)}</span>` : ""}</td>
+    <td class="left">${nameHtml(s)}${hedgeTag(s)}${s.upcoming ? "<br>" + upBadge(s) : s.bandPos ? `<br><span class="bandtag">${bandLabel(s)}</span>` : ""}</td>
     <td class="left themes">${themeHtml(s)}</td>
     <td class="capcell ${capCls(s.floatCap)}"><span class="capv">${s.floatCap == null ? "-" : won(s.floatCap)}</span>${s.floatCap == null ? "" : `<span class="capu">억원</span>` + bar(Math.sqrt(s.floatCap / maxCap))}</td>
     <td class="sharecell">${s.ipoShare == null ? "-" : donut(s.ipoShare)}</td>
@@ -1521,11 +1601,19 @@ function renderVerdict() {
   const n = series("open2VsClose1"), nr = rate(n, v => v > 0);
   const c3 = col("3", "다음날 갭 (첫날 종가→다음날 시가)", nr >= 0.6 ? "종가 베팅 우호" : nr <= 0.4 ? "종가 베팅 신중" : "종가 베팅 반반", tone(nr, "up", "down"),
     `최근 ${n.length}종목 · ${upDown(n, "갭")}`);
+  // ④ 헷지: 거래대금이 터진 주도주일 가운데 지수가 약했던 날이 얼마나 있었나
+  const hk = quarter.filter(s => s.leader != null), L = hk.filter(s => s.leader), H = L.filter(s => s.hedge);
+  const names = a => a.map(s => esc(s.name)).join(", ");
+  const c4 = !hk.length ? "" : !L.length
+    ? col("4", "헷지 (주도주일 × 지수 약세)", "주도주일 없음", "mid", `최근 ${hk.length}종목 중 거래대금 ${tvText(HEDGE.tv)} 이상이면서 종가가 고가권인 종목이 없었습니다`, "")
+    : col("4", "헷지 (주도주일 × 지수 약세)", H.length / L.length >= 0.5 ? "헷지 작동" : H.length ? "헷지 일부" : "시장 동행", H.length / L.length >= 0.5 ? "up" : "mid",
+        `최근 ${hk.length}종목 중 주도주일 <b>${L.length}</b>개, 그중 지수 약세와 겹친 날 <b>${H.length}</b>개${H.length ? ` (${names(H)})` : ""}`,
+        `주도주일: 거래대금 ${tvText(HEDGE.tv)}↑ · 시가→고가 +${HEDGE.brk}%↑ · 고가→종가 ${HEDGE.gap}% 이내 / 지수 약세: 전일비 ${HEDGE.idx}%↓ 또는 장중 ${HEDGE.idxOC}%↓`);
   const todayStr = new Date().toLocaleDateString("sv-SE"), ups = ALL.filter(s => s.upcoming).sort((x, y) => x.listed < y.listed ? -1 : 1), nx = ups.find(s => s.listed >= todayStr) || ups[0];
   const dd = nx ? Math.round((new Date(nx.listed + "T00:00:00") - new Date(todayStr + "T00:00:00")) / 864e5) : null;
   box.innerHTML = `<div class="vhead"><b>신규주 트렌드 요약</b><span class="basis-badge">최근 ${TREND_COUNT}종목 기준</span>${
     nx ? `<span class="vnext">다음 상장 <b>${esc(nx.name)}</b> · ${nx.listed.slice(5).replace("-", "/")}${dd != null && dd >= 0 ? ` (D-${dd})` : ""}</span>` : ""}</div>
-    <div class="vcols">${c1}${c2}${c3}</div>`;
+    <div class="vcols">${c1}${c2}${c3}${c4}</div>`;
 }
 
 // ── 인사이트(거버닝 메시지) ──────────────────────────────────────────────
@@ -1549,6 +1637,7 @@ const INS_FEATURES = [
   { key: "compGen", cuts: [10, 100, 500, 1000, 1500], hi: c => `일반청약경쟁률 ${insN(c)}:1 이상 종목`, lo: c => `일반청약경쟁률 ${insN(c)}:1 미만 종목` },
   { key: "compInst", cuts: [300, 500, 800, 1000, 1200], hi: c => `기관경쟁률 ${insN(c)}:1 이상 종목`, lo: c => `기관경쟁률 ${insN(c)}:1 미만 종목` },
   { key: "ipoShare", cuts: [50, 70, 90], hi: c => `공모주 비중 ${c}% 이상 종목`, lo: c => `공모주 비중 ${c}% 미만 종목` },
+  { key: "tv", cuts: [5000, 10000], skip: ["openVsOffer", "highVsOpen", "closeVsOpen"], hi: c => `상장일 거래대금 ${tvText(c)} 이상 종목`, lo: c => `상장일 거래대금 ${tvText(c)} 미만 종목` },
   { key: "openVsOffer", cuts: [50, 100, 150], skip: ["openVsOffer"], hi: c => `시초 갭 +${c}% 이상 종목`, lo: c => `시초 갭 +${c}% 미만 종목` },
 ];
 const BAND_LABEL = { "상단 이상": "공모가를 밴드 상단 이상으로 확정한 종목", "밴드 안": "공모가를 밴드 안에서 확정한 종목", "하단 미만": "공모가를 밴드 하단 미만으로 확정한 종목" };
@@ -1577,8 +1666,10 @@ function mwP(a, b) {
 function computeInsights(done, all) {
   const arr = [...done].sort((x, y) => x.listed < y.listed ? -1 : x.listed > y.listed ? 1 : 0), names = famNames(all);
   const splits = [];
-  INS_FEATURES.forEach(f => f.cuts.forEach(c => splits.push({ feat: f.key + c, skip: f.skip || [], test: s => s[f.key] == null ? null : s[f.key] >= c, a: f.hi(c), b: f.lo(c), focus: f.key.startsWith("comp") ? "comp" : f.key })));   // 일반·기관 경쟁률은 같은 계열로 묶어 비슷한 문장이 두 번 나오지 않게 한다
+  INS_FEATURES.forEach(f => f.cuts.forEach(c => splits.push({ feat: f.key + c, skip: f.skip || [], test: s => s[f.key] == null ? null : s[f.key] >= c, a: f.hi(c), b: f.lo(c), focus: f.key.startsWith("comp") ? "comp" : f.key === "tv" ? "leader" : f.key })));   // 일반·기관 경쟁률은 같은 계열로 묶어 비슷한 문장이 두 번 나오지 않게 한다
   ["상단 이상", "밴드 안", "하단 미만"].forEach(v => splits.push({ feat: "band" + v, skip: [], test: s => s.bandPos == null ? null : s.bandPos === v, a: BAND_LABEL[v], b: "그 외 종목", focus: "bandPos" }));
+  splits.push({ feat: "leader", skip: ["openVsOffer", "highVsOpen", "closeVsOpen"], test: s => s.leader == null ? null : s.leader, a: "주도주일(거래대금 폭발 · 종가 고가권) 종목", b: "그 외 종목", focus: "leader" });
+  splits.push({ feat: "idxWeak", skip: [], test: s => s.idxWeak == null ? null : s.idxWeak, a: "지수 약세일에 상장한 종목", b: "지수가 강했던 날 상장한 종목", focus: "idxWeak" });
   const famN = {}; arr.forEach(s => { const k = famKey(s); if (k) famN[k] = (famN[k] || 0) + 1; });
   Object.keys(famN).filter(k => famN[k] >= INS.minGroup).forEach(k => splits.push({ feat: "fam" + k, skip: [], test: s => famKey(s) == null ? null : famKey(s) === k, a: `${names[k]} 테마 종목`, b: "그 외 테마 종목", focus: "fam" }));
   [TREND_WINDOW, TREND_COUNT].forEach(n => { const set = new Set(arr.slice(-n)); splits.push({ feat: "recent" + n, skip: [], test: s => s.upcoming ? null : set.has(s), a: `최근 ${n}종목`, b: "그 전 종목", focus: "recent" }); });
@@ -1636,7 +1727,7 @@ function renderInsights() {
   };
   box.innerHTML = `<div class="vhead"><b>데이터가 말하는 패턴</b><span class="basis-badge">상장 ${R.n}종목 분석</span><span class="vnext">조건별로 나눠 비교해 우연으로 보기 어려운 차이만 올립니다</span></div>
     ${R.list.length ? `<div class="icards">${R.list.map(card).join("")}</div>` : `<p class="inone">아직 뚜렷한 차이가 없습니다. 종목이 쌓이면 자동으로 다시 찾습니다.</p>`}
-    <p class="inote">${R.tests}개 조합을 검정했습니다. 우연만으로도 p&lt;0.05가 약 ${Math.max(1, Math.round(R.tests * 0.05))}개는 나올 수 있어 "참고"는 가볍게, 표본이 쌓일수록 믿을 만해집니다. 거래대금처럼 엑셀에 없는 항목은 비교하지 못합니다.</p>`;
+    <p class="inote">${R.tests}개 조합을 검정했습니다. 우연만으로도 p&lt;0.05가 약 ${Math.max(1, Math.round(R.tests * 0.05))}개는 나올 수 있어 "참고"는 가볍게, 표본이 쌓일수록 믿을 만해집니다.</p>`;
 }
 
 // 상장 예정 종목 브리핑: 곧 상장할 종목과 같은 테마로 먼저 상장했던 종목들의 첫 이틀 흐름을 보여준다
@@ -1669,7 +1760,7 @@ function renderBrief() {
 function render() {
   ALL.forEach(s => { s.comp = state.cmp === "inst" ? s.compInst : s.compGen; });   // 표의 청약경쟁률 열은 일반/기관 중 고른 쪽
   const list = ALL.filter(passes);
-  renderCards(list); renderTrend(list); renderCompare(list); renderQuick(); renderActive(); renderBody(list); renderFoot(list); trimSimple(); updateHead(); renderVerdict(); renderInsights(); renderBrief();
+  renderCards(list); renderTrend(list); renderFlow(list); renderCompare(list); renderQuick(); renderActive(); renderBody(list); renderFoot(list); trimSimple(); updateHead(); renderVerdict(); renderInsights(); renderBrief();
 }
 
 // ── 열 메뉴 ──────────────────────────────────────────────────────────
