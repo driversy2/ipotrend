@@ -678,6 +678,10 @@ br.mbr { display: none; }
 .fl-n { font-size: 13px; margin-bottom: 8px; } .fl-n b { font-size: 26px; margin-right: 3px; } .fl-n small { color: var(--muted, #aaa); }
 .fl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; }
 .fl-m { display: flex; flex-direction: column; min-width: 0; } .fl-m span { font-size: 11.5px; color: var(--muted, #aaa); } .fl-m b { font-size: 18px; } .fl-m small { font-size: 11px; color: var(--muted, #aaa); }
+.fl-common { margin-top: 10px; padding-top: 8px; border-top: 2px dashed var(--line); font-size: 12.5px; line-height: 1.5; }
+.fl-common > b { display: block; font-size: 12px; margin-bottom: 2px; }
+.fl-common ul { margin: 0; padding-left: 16px; } .fl-common li small { color: var(--faint); margin-left: 4px; }
+.fl-common .none { color: var(--muted); font-weight: 700; }
 .fl-note { margin: 12px 2px 0; font-size: 13px; line-height: 1.6; }
 @media (max-width: 900px) { .fl-cards { grid-template-columns: 1fr; } }
 
@@ -1425,13 +1429,47 @@ function flowStats(a) {
   return { n: a.length, dip: median(dn), hi: median(hi), cl: median(cl), up: cl.length ? cl.filter(x => x > 0).length / cl.length * 100 : null,
     cn: cl.length, n2: median(n2), n2n: n2.length, n2up: n2.length ? n2.filter(x => x > 0).length / n2.length * 100 : null, g2: median(g2), clV: cl, hiV: hi };
 }
+// 시가 이탈 여부별 공통점: 그룹 안에서 70% 이상이 같은 특징을 갖고, 다른 그룹보다 20%p 이상 더 많을 때만 공통점으로 본다
+// (전체가 다 비슷한 특징, 예: 대부분 코스닥 상장은 공통점이 아니라 그냥 평균이라 뺀다)
+const COMMON = { minN: 3, share: 0.7, gap: 0.2 };
+function commonTraits(g, done) {
+  const rest = done.filter(s => !g.types.includes(s.ptype)), mine = g.a;
+  if (mine.length < COMMON.minN) return { traits: [], short: true };
+  const names = famNames(ALL);
+  const tercile = k => { const v = done.map(s => s[k]).filter(x => x != null).sort((a, b) => a - b); return v.length < 6 ? null : [v[Math.floor(v.length / 3)], v[Math.floor(v.length * 2 / 3)]]; };
+  const tv = (k, lo, hi) => { const c = tercile(k); return s => s[k] == null || !c ? null : s[k] >= c[1] ? "hi" : s[k] < c[0] ? "lo" : "mid"; };
+  const feats = [
+    { val: s => s.market, label: v => `${v} 상장` },
+    { val: s => famKey(s), label: v => `${names[v] || v} 계열 테마` },
+    { val: s => s.bandPos, label: v => ({ "상단 이상": "공모가 밴드 상단 이상 확정", "밴드 안": "공모가 밴드 안에서 확정", "하단 미만": "공모가 밴드 하단 미만 확정" })[v] },
+    { val: s => s.idxWeak == null ? null : s.idxWeak ? "weak" : "strong", label: v => v === "weak" ? "지수 약세일 상장" : "지수 강세일 상장" },
+    { val: tv("floatCap"), label: v => v === "hi" ? "유통시총 큰 편(상위 1/3)" : v === "lo" ? "유통시총 작은 편(하위 1/3)" : null },
+    { val: tv("compGen"), label: v => v === "hi" ? "일반청약경쟁률 높은 편(상위 1/3)" : v === "lo" ? "일반청약경쟁률 낮은 편(하위 1/3)" : null },
+    { val: tv("compInst"), label: v => v === "hi" ? "기관경쟁률 높은 편(상위 1/3)" : v === "lo" ? "기관경쟁률 낮은 편(하위 1/3)" : null },
+    { val: tv("ipoShare"), label: v => v === "hi" ? "유통물량 중 공모주 비중 높은 편(상위 1/3)" : v === "lo" ? "유통물량 중 공모주 비중 낮은 편(하위 1/3)" : null },
+    { val: tv("openVsOffer"), label: v => v === "hi" ? "시초 갭 큰 편(상위 1/3)" : v === "lo" ? "시초 갭 작은 편(하위 1/3)" : null },
+  ];
+  const out = [];
+  feats.forEach(f => {
+    const m = mine.map(f.val).filter(x => x != null), r = rest.map(f.val).filter(x => x != null);
+    if (m.length < COMMON.minN || !r.length) return;
+    const cnt = {}; m.forEach(x => cnt[x] = (cnt[x] || 0) + 1);
+    Object.entries(cnt).forEach(([v, c]) => {
+      const lab = f.label(v); if (!lab) return;
+      const a = c / m.length, b = r.filter(x => x === v).length / r.length;
+      if (a >= COMMON.share && a - b >= COMMON.gap) out.push({ lab, c, n: m.length, a, b });
+    });
+  });
+  out.sort((x, y) => (y.a - y.b) - (x.a - x.b));
+  return { traits: out.slice(0, 3), short: false };
+}
 function renderFlow(list) {
   const box = document.getElementById("flowbox"); if (!box) return;
   const done = list.filter(s => s.ptype);
   if (done.length < 3) { box.hidden = true; return; } box.hidden = false;
   const grp = FLOW_GROUPS.map(g => ({ ...g, a: done.filter(s => g.types.includes(s.ptype)) })).map(g => ({ ...g, st: flowStats(g.a) }));
   const cell = (label, v, c, extra = "") => `<div class="fl-m"><span>${label}</span><b class="${c}">${v}</b>${extra ? `<small>${extra}</small>` : ""}</div>`;
-  const card = g => { const t = g.st;
+  const card = g => { const t = g.st, cm = commonTraits(g, done);
     return `<div class="fl-card"><h4><i class="ptype ${g.tc}">${g.name}</i></h4><p class="fl-sub">${g.sub}</p>
       <div class="fl-n"><b>${t.n}</b>종목 <small>(${(t.n / done.length * 100).toFixed(0)}%)</small></div>
       ${t.n ? `<div class="fl-grid">
@@ -1439,7 +1477,9 @@ function renderFlow(list) {
         ${cell("시가→고가", pct(t.hi), cls(t.hi), "중앙값")}
         ${cell("시가→종가", pct(t.cl), cls(t.cl), `상승 마감 ${t.up == null ? "-" : t.up.toFixed(0)}%`)}
         ${cell("다음날 종가", pct(t.n2), cls(t.n2), t.n2n ? `전일 대비 · 상승 ${t.n2up.toFixed(0)}% (${t.n2n}종목)` : "")}
-      </div>` : `<p class="fl-sub">해당 종목 없음</p>`}</div>`; };
+      </div>` : `<p class="fl-sub">해당 종목 없음</p>`}
+      <div class="fl-common"><b>공통점</b>${cm.short ? `<span class="none">표본 부족 (${COMMON.minN}종목 미만)</span>` : cm.traits.length
+        ? `<ul>${cm.traits.map(x => `<li>${x.lab} <small>${x.c}/${x.n}종목 · 다른 그룹 ${(x.b * 100).toFixed(0)}%</small></li>`).join("")}</ul>` : `<span class="none">없음</span>`}</div></div>`; };
   const A = grp[0].st, B = grp[1].st;
   let note = "";
   if (A.cn >= 3 && B.cn >= 3) {
