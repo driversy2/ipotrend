@@ -661,6 +661,9 @@ br.mbr { display: none; }
 .icard p .ivs { white-space: nowrap; } .icard p .ivs b { margin: 0 4px 0 2px; font-weight: 800; } .icard p b.up { color: var(--up); } .icard p b.down { color: var(--down); }
 .icard p .ihit { font-size: 12px; color: var(--faint); } .icard p i { font-style: normal; color: var(--faint); margin: 0 2px; }
 .icard em { display: block; margin-top: 6px; font-style: normal; font-size: 11.5px; color: var(--faint); }
+.idet { margin-top: 6px; } .idet > summary { display: inline-block; cursor: pointer; list-style: none; font-size: 11.5px; font-weight: 800; color: var(--faint); border-bottom: 1px dashed var(--faint); }
+.idet > summary::-webkit-details-marker { display: none; } .idet > summary::after { content: " ▾"; } .idet[open] > summary::after { content: " ▴"; } .idet > summary:hover { color: var(--text); }
+.icard .idet em { margin-top: 4px; } .insights .idet .inote { margin: 4px 2px 0; }
 .insights .inone { margin: 4px 0 0; font-size: 13.5px; color: var(--muted); }
 .insights .inote { margin: 10px 2px 0; font-size: 12px; line-height: 1.55; color: var(--faint); word-break: keep-all; }
 @media (max-width: 900px) { .icards { grid-template-columns: 1fr; } }
@@ -678,6 +681,13 @@ br.mbr { display: none; }
 .fl-n { font-size: 13px; margin-bottom: 8px; } .fl-n b { font-size: 26px; margin-right: 3px; } .fl-n small { color: var(--muted, #aaa); }
 .fl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; }
 .fl-m { display: flex; flex-direction: column; min-width: 0; } .fl-m span { font-size: 11.5px; color: var(--muted, #aaa); } .fl-m b { font-size: 18px; } .fl-m small { font-size: 11px; color: var(--muted, #aaa); }
+.fl-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.fl-tl { min-width: 0; }
+.fl-common { margin-left: auto; max-width: 58%; text-align: right; font-size: 11.5px; line-height: 1.45; }
+.fl-common > b { display: block; font-size: 11px; color: var(--faint); margin-bottom: 1px; }
+.fl-common ul { margin: 0; padding: 0; list-style: none; } .fl-common li { margin-top: 2px; } .fl-common li small { color: var(--faint); margin-left: 3px; }
+.fl-common .none { color: var(--muted); font-weight: 700; }
+@media (max-width: 480px) { .fl-top { flex-direction: column; gap: 6px; } .fl-common { margin-left: 0; max-width: 100%; text-align: left; margin-bottom: 4px; } }
 .fl-note { margin: 12px 2px 0; font-size: 13px; line-height: 1.6; }
 @media (max-width: 1100px) { .fl-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } } @media (max-width: 640px) { .fl-cards { grid-template-columns: 1fr; } }
 .chart-svg .dipw line { stroke: #7d8590; stroke-width: 1.6; opacity: .85; } .chart-svg .dipw.re line { stroke: #2f9e44; stroke-width: 2; opacity: 1; } .chart-svg .dipw.re circle { fill: #2f9e44; stroke: var(--ink); stroke-width: 1.2; }
@@ -708,6 +718,10 @@ br.mbr { display: none; }
 @media (max-width: 760px) { #trendbox .ch-head .seg { overflow: hidden; } #trendbox .ch-head .seg button { border-left: 0; border-top: 0; padding-top: 7px; padding-bottom: 7px; text-align: center; }
   #trendbox .ch-head .seg button:nth-child(2n) { border-left: 3px solid var(--ink); } #trendbox .ch-head .seg button:nth-child(n+3) { border-top: 3px solid var(--ink); } }
 @media (max-width: 760px) { .ch-top { flex-direction: column; align-items: stretch; gap: 8px; } .ch-top .flowchip { margin-left: 0; align-self: flex-start; } }
+/* 헤더: 노란 Flow 배지의 테두리·그림자가 아래 SINCE 문구를 덮지 않게 여백 확보 */
+header h1 { line-height: 1.2; }
+header h1 span { display: inline-block; line-height: 1.15; vertical-align: middle; }
+@media (max-width: 760px) { header .brand-text { gap: 0; } header .since { margin-top: 9px; } header h1 { margin-bottom: 2px; } }
 </style>
 </head>
 <body>
@@ -1462,6 +1476,40 @@ function flowStats(a) {
   return { n: a.length, dip: median(dn), hi: median(hi), cl: median(cl), up: cl.length ? cl.filter(x => x > 0).length / cl.length * 100 : null,
     cn: cl.length, n2: median(n2), n2n: n2.length, n2up: n2.length ? n2.filter(x => x > 0).length / n2.length * 100 : null, g2: median(g2), clV: cl, hiV: hi };
 }
+// 시가 이탈 여부별 공통점: 그룹 안에서 70% 이상이 같은 특징을 갖고, 다른 그룹보다 20%p 이상 더 많을 때만 공통점으로 본다
+// (전체가 다 비슷한 특징, 예: 대부분 코스닥 상장은 공통점이 아니라 그냥 평균이라 뺀다)
+const COMMON = { minN: 3, share: 0.7, gap: 0.2 };
+function commonTraits(g, done) {
+  const rest = done.filter(s => !g.types.includes(s.ptype)), mine = g.a;
+  if (mine.length < COMMON.minN) return { traits: [], short: true };
+  const names = famNames(ALL);
+  const tercile = k => { const v = done.map(s => s[k]).filter(x => x != null).sort((a, b) => a - b); return v.length < 6 ? null : [v[Math.floor(v.length / 3)], v[Math.floor(v.length * 2 / 3)]]; };
+  const tv = (k, lo, hi) => { const c = tercile(k); return s => s[k] == null || !c ? null : s[k] >= c[1] ? "hi" : s[k] < c[0] ? "lo" : "mid"; };
+  const feats = [
+    { val: s => s.market, label: v => `${v} 상장` },
+    { val: s => famKey(s), label: v => `${names[v] || v} 계열 테마` },
+    { val: s => s.bandPos, label: v => ({ "상단 이상": "공모가 밴드 상단 이상 확정", "밴드 안": "공모가 밴드 안에서 확정", "하단 미만": "공모가 밴드 하단 미만 확정" })[v] },
+    { val: s => s.idxWeak == null ? null : s.idxWeak ? "weak" : "strong", label: v => v === "weak" ? "지수 약세일 상장" : "지수 강세일 상장" },
+    { val: tv("floatCap"), label: v => v === "hi" ? "유통시총 큰 편(상위 1/3)" : v === "lo" ? "유통시총 작은 편(하위 1/3)" : null },
+    { val: tv("compGen"), label: v => v === "hi" ? "일반청약경쟁률 높은 편(상위 1/3)" : v === "lo" ? "일반청약경쟁률 낮은 편(하위 1/3)" : null },
+    { val: tv("compInst"), label: v => v === "hi" ? "기관경쟁률 높은 편(상위 1/3)" : v === "lo" ? "기관경쟁률 낮은 편(하위 1/3)" : null },
+    { val: tv("ipoShare"), label: v => v === "hi" ? "유통물량 중 공모주 비중 높은 편(상위 1/3)" : v === "lo" ? "유통물량 중 공모주 비중 낮은 편(하위 1/3)" : null },
+    { val: tv("openVsOffer"), label: v => v === "hi" ? "시초 갭 큰 편(상위 1/3)" : v === "lo" ? "시초 갭 작은 편(하위 1/3)" : null },
+  ];
+  const out = [];
+  feats.forEach(f => {
+    const m = mine.map(f.val).filter(x => x != null), r = rest.map(f.val).filter(x => x != null);
+    if (m.length < COMMON.minN || !r.length) return;
+    const cnt = {}; m.forEach(x => cnt[x] = (cnt[x] || 0) + 1);
+    Object.entries(cnt).forEach(([v, c]) => {
+      const lab = f.label(v); if (!lab) return;
+      const a = c / m.length, b = r.filter(x => x === v).length / r.length;
+      if (a >= COMMON.share && a - b >= COMMON.gap) out.push({ lab, c, n: m.length, a, b });
+    });
+  });
+  out.sort((x, y) => (y.a - y.b) - (x.a - x.b));
+  return { traits: out.slice(0, 3), short: false };
+}
 function renderFlow(list) {
   const box = document.getElementById("flowbox"); if (!box) return;
   const done = list.filter(s => s.ptype);
@@ -1469,7 +1517,7 @@ function renderFlow(list) {
   const grp = FLOW_GROUPS.map(g => ({ ...g, a: done.filter(s => g.types.includes(s.ptype)) })).map(g => ({ ...g, st: flowStats(g.a) }));
   const cell = (label, v, c, extra = "") => `<div class="fl-m"><span>${label}</span><b class="${c}">${v}</b>${extra ? `<small>${extra}</small>` : ""}</div>`;
   const card = g => { const t = g.st;
-    return `<div class="fl-card"><h4><i class="ptype ${g.tc}">${g.name}</i></h4><p class="fl-sub">${g.sub}</p>
+    return `<div class="fl-card"><div class="fl-top"><div class="fl-tl"><h4><i class="ptype ${g.tc}">${g.name}</i></h4><p class="fl-sub">${g.sub}</p></div></div>
       <div class="fl-n"><b>${t.n}</b>종목 <small>(${(t.n / done.length * 100).toFixed(0)}%)</small></div>
       ${t.n ? `<div class="fl-grid">
         ${cell("최대 눌림", pct(t.dip), cls(t.dip), "시가 대비 · 중앙값")}
@@ -1789,7 +1837,7 @@ function renderInsights() {
   };
   box.innerHTML = `<div class="vhead"><i class="sn">2</i><b>데이터가 말하는 패턴</b><span class="basis-badge">상장 ${R.n}종목 분석</span><span class="vnext">조건별로 나눠 비교해 우연으로 보기 어려운 차이만 올립니다</span></div>
     ${R.list.length ? `<div class="icards">${R.list.map(card).join("")}</div>` : `<p class="inone">아직 뚜렷한 차이가 없습니다. 종목이 쌓이면 자동으로 다시 찾습니다.</p>`}
-    <p class="inote">${R.tests}개 조합을 검정했습니다. 우연만으로도 p&lt;0.05가 약 ${Math.max(1, Math.round(R.tests * 0.05))}개는 나올 수 있어 "참고"는 가볍게, 표본이 쌓일수록 믿을 만해집니다.</p>`;
+    <details class="idet inote-box"><summary>검정 방법 보기</summary><p class="inote">${R.tests}개 조합을 검정했습니다. 우연만으로도 p&lt;0.05가 약 ${Math.max(1, Math.round(R.tests * 0.05))}개는 나올 수 있어 "참고"는 가볍게, 표본이 쌓일수록 믿을 만해집니다.</p></details>`;
 }
 
 // 상장 예정 종목 브리핑: 곧 상장할 종목과 같은 테마로 먼저 상장했던 종목들의 첫 이틀 흐름을 보여준다
