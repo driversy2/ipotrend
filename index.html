@@ -646,6 +646,24 @@ td.compcell.cap-on { background: #ff6b9d; --capc: #111; color: #111; } td.compce
 @media (max-width: 340px) { header .since { display: none; } header .brand h1 { font-size: 17px; } header .brand h1 span { padding: 0 5px; } header .logo { width: 28px; height: 28px; } header .brand { gap: 6px; } .clock b { font-size: 12px; } .theme-toggle button { padding: 5px 7px; } header .bar-right { gap: 4px; } .bar-in { gap: 6px; } }
 br.mbr { display: none; }
 @media (max-width: 600px) { br.mbr { display: inline; } footer .disclaimer { font-size: clamp(10.5px, 2.95vw, 13px); letter-spacing: -0.02em; } }
+/* ===== 인사이트(거버닝 메시지) ===== */
+.insights[hidden] { display: none; }
+.insights .vnext { white-space: normal; }
+.icards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.icard { --tc: var(--cap-400); background: var(--surface-2); border: 3px solid var(--ink); border-radius: 6px; box-shadow: 4px 4px 0 var(--shadow); padding: 11px 14px 12px; min-width: 0; }
+.icard.up { --tc: var(--up); } .icard.down { --tc: var(--down); }
+.icard .itop { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; margin-bottom: 6px; }
+.icard .ibadge { font-size: 11.5px; font-weight: 800; padding: 1px 8px; border: 2px solid var(--ink); background: var(--surface); color: var(--muted); }
+.icard .ibadge.strong { background: #ffd93d; color: #111; }
+.icard .ifit { font-size: 11.5px; font-weight: 800; padding: 1px 8px; border: 2px solid var(--ink); background: #4d9fff; color: #111; }
+.icard strong { display: block; font-size: 17px; line-height: 1.4; font-weight: 800; letter-spacing: -0.02em; color: var(--text); word-break: keep-all; }
+.icard p { margin: 6px 0 0; font-size: 13px; line-height: 1.7; color: var(--muted); word-break: keep-all; }
+.icard p .ivs { white-space: nowrap; } .icard p .ivs b { margin: 0 4px 0 2px; font-weight: 800; } .icard p b.up { color: var(--up); } .icard p b.down { color: var(--down); }
+.icard p .ihit { font-size: 12px; color: var(--faint); } .icard p i { font-style: normal; color: var(--faint); margin: 0 2px; }
+.icard em { display: block; margin-top: 6px; font-style: normal; font-size: 11.5px; color: var(--faint); }
+.insights .inone { margin: 4px 0 0; font-size: 13.5px; color: var(--muted); }
+.insights .inote { margin: 10px 2px 0; font-size: 12px; line-height: 1.55; color: var(--faint); word-break: keep-all; }
+@media (max-width: 900px) { .icards { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -675,6 +693,8 @@ br.mbr { display: none; }
   </section>
 
   <section class="verdict" id="verdict" aria-live="polite"></section>
+
+  <section class="verdict insights" id="insights" aria-live="polite" hidden></section>
 
   <section class="brief" id="brief" aria-live="polite"></section>
 
@@ -1508,6 +1528,117 @@ function renderVerdict() {
     <div class="vcols">${c1}${c2}${c3}</div>`;
 }
 
+// ── 인사이트(거버닝 메시지) ──────────────────────────────────────────────
+// 상장 완료 종목을 "조건 A인 종목 vs 나머지"로 나눠 결과(시초 갭 · 시가 돌파 · 첫날 장중 · 다음날)를 비교하고,
+// 차이가 우연으로 보기 어려운 것만 한 줄 결론으로 올린다. 새 조건을 보고 싶으면 아래 INS_FEATURES 에 한 줄만 더하면 된다.
+// 비교는 중앙값 차이를 보는 맨-휘트니 U 검정이다 (표본이 적고 극단값이 많아서 평균 대신 순위로 비교).
+// <insights>
+const INS = { minGroup: 5, pShow: 0.05, pStrong: 0.01, maxShow: 4, perOutcome: 2, rateGap: 0.3 };
+// 보려는 결과. big: 중앙값이 이 %p 이상 차이 나야 "의미 있는 차이"로 본다 / hit: 성공 기준(비율 표시용)
+const INS_OUT = [
+  { key: "openVsOffer", hit: v => v > 0, hitName: "갭상승", big: 30, up: "시초 갭이 컸다", down: "시초 갭이 작았다" },
+  { key: "highVsOpen", hit: v => v >= 5, hitName: "시가+5% 돌파", big: 8, up: "시가 돌파 폭이 컸다", down: "시가 돌파 폭이 작았다" },
+  { key: "closeVsOpen", hit: v => v > 0, hitName: "시가 위 마감", big: 10, up: "첫날 종가가 시가 아래로 덜 밀렸다", down: "첫날 종가가 시가 아래로 더 크게 밀렸다" },
+  { key: "open2VsClose1", hit: v => v > 0, hitName: "갭상승", big: 2, up: "다음날 갭이 높았다", down: "다음날 갭이 낮았다" },
+  { key: "close2VsClose1", hit: v => v > 0, hitName: "상승 마감", big: 5, up: "다음날 종가가 첫날 종가보다 강했다", down: "다음날 종가가 첫날 종가보다 약했다" },
+];
+const insN = n => n.toLocaleString("ko-KR");
+// 나눌 기준. cuts 의 숫자마다 "이상 / 미만"으로 갈라 본다. after: 결과가 이 항목보다 먼저 정해지는 것은 건너뛴다
+const INS_FEATURES = [
+  { key: "floatCap", cuts: [300, 500, 800], hi: c => `유통시총 ${insN(c)}억 이상 종목`, lo: c => `유통시총 ${insN(c)}억 미만 종목` },
+  { key: "compGen", cuts: [10, 100, 500, 1000, 1500], hi: c => `일반청약경쟁률 ${insN(c)}:1 이상 종목`, lo: c => `일반청약경쟁률 ${insN(c)}:1 미만 종목` },
+  { key: "compInst", cuts: [300, 500, 800, 1000, 1200], hi: c => `기관경쟁률 ${insN(c)}:1 이상 종목`, lo: c => `기관경쟁률 ${insN(c)}:1 미만 종목` },
+  { key: "ipoShare", cuts: [50, 70, 90], hi: c => `공모주 비중 ${c}% 이상 종목`, lo: c => `공모주 비중 ${c}% 미만 종목` },
+  { key: "openVsOffer", cuts: [50, 100, 150], skip: ["openVsOffer"], hi: c => `시초 갭 +${c}% 이상 종목`, lo: c => `시초 갭 +${c}% 미만 종목` },
+];
+const BAND_LABEL = { "상단 이상": "공모가를 밴드 상단 이상으로 확정한 종목", "밴드 안": "공모가를 밴드 안에서 확정한 종목", "하단 미만": "공모가를 밴드 하단 미만으로 확정한 종목" };
+
+// 계열 이름표: 테마 앞 두 글자가 같으면 같은 계열 (반도체 · 반도체부품 · 반도체장비 → "반도체")
+const famKey = s => s.themes && s.themes[0] ? s.themes[0].slice(0, 2) : null;
+function famNames(all) {
+  const g = {}; all.forEach(s => { const k = famKey(s); if (k) (g[k] = g[k] || new Set()).add(s.themes[0]); });
+  return Object.fromEntries(Object.entries(g).map(([k, set]) => {
+    const t = [...set]; let p = t[0]; t.forEach(x => { while (!x.startsWith(p)) p = p.slice(0, -1); });
+    return [k, p.length >= 2 ? p : k];
+  }));
+}
+// 맨-휘트니 U 검정 (정규 근사, 동점 보정, 연속성 보정). 반환: 양측 p값
+function mwP(a, b) {
+  const n1 = a.length, n2 = b.length, N = n1 + n2, all = [...a.map(v => [v, 0]), ...b.map(v => [v, 1])].sort((x, y) => x[0] - y[0]);
+  let r1 = 0, ties = 0;
+  for (let i = 0; i < N;) { let j = i; while (j + 1 < N && all[j + 1][0] === all[i][0]) j++;
+    const t = j - i + 1, rk = (i + j) / 2 + 1; ties += t ** 3 - t; for (let k = i; k <= j; k++) if (all[k][1] === 0) r1 += rk; i = j + 1; }
+  const U = r1 - n1 * (n1 + 1) / 2, sd = Math.sqrt(n1 * n2 / 12 * ((N + 1) - ties / (N * (N - 1))));
+  if (!sd) return 1;
+  const z = Math.max(0, Math.abs(U - n1 * n2 / 2) - 0.5) / sd, t = 1 / (1 + 0.2316419 * z);
+  return Math.min(1, 2 * 0.3989423 * Math.exp(-z * z / 2) * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))));
+}
+// done: 상장 완료 종목, all: 예정 종목까지 전부 (계열 이름용). 반환 { list, tests }
+function computeInsights(done, all) {
+  const arr = [...done].sort((x, y) => x.listed < y.listed ? -1 : x.listed > y.listed ? 1 : 0), names = famNames(all);
+  const splits = [];
+  INS_FEATURES.forEach(f => f.cuts.forEach(c => splits.push({ feat: f.key + c, skip: f.skip || [], test: s => s[f.key] == null ? null : s[f.key] >= c, a: f.hi(c), b: f.lo(c), focus: f.key.startsWith("comp") ? "comp" : f.key })));   // 일반·기관 경쟁률은 같은 계열로 묶어 비슷한 문장이 두 번 나오지 않게 한다
+  ["상단 이상", "밴드 안", "하단 미만"].forEach(v => splits.push({ feat: "band" + v, skip: [], test: s => s.bandPos == null ? null : s.bandPos === v, a: BAND_LABEL[v], b: "그 외 종목", focus: "bandPos" }));
+  const famN = {}; arr.forEach(s => { const k = famKey(s); if (k) famN[k] = (famN[k] || 0) + 1; });
+  Object.keys(famN).filter(k => famN[k] >= INS.minGroup).forEach(k => splits.push({ feat: "fam" + k, skip: [], test: s => famKey(s) == null ? null : famKey(s) === k, a: `${names[k]} 테마 종목`, b: "그 외 테마 종목", focus: "fam" }));
+  [TREND_WINDOW, TREND_COUNT].forEach(n => { const set = new Set(arr.slice(-n)); splits.push({ feat: "recent" + n, skip: [], test: s => s.upcoming ? null : set.has(s), a: `최근 ${n}종목`, b: "그 전 종목", focus: "recent" }); });
+
+  const half = Math.floor(arr.length / 2), halves = [arr.slice(0, half), arr.slice(half)];
+  const cands = []; let tests = 0;
+  for (const sp of splits) for (const o of INS_OUT) {
+    if (sp.skip.includes(o.key)) continue;
+    const A = [], B = [];
+    arr.forEach(s => { const t = sp.test(s), v = s[o.key]; if (t == null || v == null) return; (t ? A : B).push(v); });
+    if (A.length < INS.minGroup || B.length < INS.minGroup) continue;
+    tests++;
+    const p = mwP(A, B), mA = median(A), mB = median(B), rA = A.filter(o.hit).length, rB = B.filter(o.hit).length;
+    if (p >= INS.pShow) continue;
+    if (Math.abs(mA - mB) < o.big && Math.abs(rA / A.length - rB / B.length) < INS.rateGap) continue;
+    // 시기별 검증: 앞 절반 · 뒤 절반에서도 같은 방향인가 (각 그룹 3종목 이상일 때만 판정)
+    let checked = 0, same = 0;
+    halves.forEach(h => { const a = [], b = []; h.forEach(s => { const t = sp.test(s), v = s[o.key]; if (t == null || v == null) return; (t ? a : b).push(v); });
+      if (a.length >= 3 && b.length >= 3) { checked++; if (Math.sign(median(a) - median(b)) === Math.sign(mA - mB)) same++; } });
+    const stable = checked ? same === checked : null;
+    if (stable === false) continue;
+    const subA = A.length <= B.length;   // 더 작은 쪽(특수한 조건)을 주어로 쓴다
+    cands.push({ sp, o, p, stable, subA, sub: { n: subA ? A.length : B.length, med: subA ? mA : mB, hit: subA ? rA : rB, label: subA ? sp.a : sp.b },
+      oth: { n: subA ? B.length : A.length, med: subA ? mB : mA, hit: subA ? rB : rA, label: subA ? sp.b : sp.a } });
+  }
+  // 같은 기준·같은 결과는 가장 뚜렷한 하나만, 결과마다 최대 perOutcome 개
+  cands.sort((x, y) => x.p - y.p || Math.min(y.sub.n, y.oth.n) - Math.min(x.sub.n, x.oth.n));
+  const seen = new Set(), perOut = {}, list = [];
+  for (const c of cands) {
+    const id = c.sp.focus + "|" + c.o.key; if (seen.has(id)) continue;
+    if ((perOut[c.o.key] || 0) >= INS.perOutcome) continue;
+    seen.add(id); perOut[c.o.key] = (perOut[c.o.key] || 0) + 1; list.push(c);
+    if (list.length >= INS.maxShow) break;
+  }
+  return { list, tests, n: arr.length };
+}
+// </insights>
+let INS_CACHE = null;
+function renderInsights() {
+  const box = document.getElementById("insights"); if (!box) return;
+  const done = ALL.filter(s => !s.upcoming);
+  if (done.length < INS.minGroup * 2) { box.hidden = true; return; }
+  box.hidden = false;
+  const R = INS_CACHE || (INS_CACHE = computeInsights(done, ALL));
+  const todayStr = new Date().toLocaleDateString("sv-SE"), ups = ALL.filter(s => s.upcoming).sort((x, y) => x.listed < y.listed ? -1 : 1), nx = ups.find(s => s.listed >= todayStr) || ups[0];
+  const P = p => p < 0.001 ? "&lt;0.001" : p.toFixed(3);
+  const card = c => {
+    const better = c.sub.med > c.oth.med, o = c.o, t = nx ? c.sp.test(nx) : null, fits = t != null && t === c.subA;
+    const cmp = (v, hit, n) => `<b class="${cls(v)}">${pct(v)}</b><span class="ihit">${o.hitName} ${hit}/${n}</span>`;
+    return `<article class="icard ${better ? "up" : "down"}">
+      <div class="itop"><span class="ibadge${c.p < INS.pStrong ? " strong" : ""}">${c.p < INS.pStrong ? "근거 뚜렷" : "참고"} · p ${c.p < 0.001 ? "&lt;0.001" : "=" + P(c.p)}</span>${fits ? `<span class="ifit">다음 상장 ${esc(nx.name)} 해당</span>` : ""}</div>
+      <strong>${esc(c.sub.label)}은 ${better ? o.up : o.down}</strong>
+      <p>${esc(c.sub.label.replace(/ 종목$/, ""))} <span class="ivs">${cmp(c.sub.med, c.sub.hit, c.sub.n)}</span> <i>vs</i> ${esc(c.oth.label.replace(/ 종목$/, ""))} <span class="ivs">${cmp(c.oth.med, c.oth.hit, c.oth.n)}</span></p>
+      <em>중앙값 비교 · n = ${c.sub.n} / ${c.oth.n}${c.stable == null ? " · 시기별 검증 불가(표본 부족)" : " · 앞·뒤 시기 모두 같은 방향"}</em></article>`;
+  };
+  box.innerHTML = `<div class="vhead"><b>데이터가 말하는 패턴</b><span class="basis-badge">상장 ${R.n}종목 분석</span><span class="vnext">조건별로 나눠 비교해 우연으로 보기 어려운 차이만 올립니다</span></div>
+    ${R.list.length ? `<div class="icards">${R.list.map(card).join("")}</div>` : `<p class="inone">아직 뚜렷한 차이가 없습니다. 종목이 쌓이면 자동으로 다시 찾습니다.</p>`}
+    <p class="inote">${R.tests}개 조합을 검정했습니다. 우연만으로도 p&lt;0.05가 약 ${Math.max(1, Math.round(R.tests * 0.05))}개는 나올 수 있어 "참고"는 가볍게, 표본이 쌓일수록 믿을 만해집니다. 거래대금처럼 엑셀에 없는 항목은 비교하지 못합니다.</p>`;
+}
+
 // 상장 예정 종목 브리핑: 곧 상장할 종목과 같은 테마로 먼저 상장했던 종목들의 첫 이틀 흐름을 보여준다
 // 테마가 같으면 "같은 테마", 앞 두 글자가 같으면(반도체부품↔반도체장비, AI인프라↔AI전력) "유사 테마"로 본다
 function renderBrief() {
@@ -1538,7 +1669,7 @@ function renderBrief() {
 function render() {
   ALL.forEach(s => { s.comp = state.cmp === "inst" ? s.compInst : s.compGen; });   // 표의 청약경쟁률 열은 일반/기관 중 고른 쪽
   const list = ALL.filter(passes);
-  renderCards(list); renderTrend(list); renderCompare(list); renderQuick(); renderActive(); renderBody(list); renderFoot(list); trimSimple(); updateHead(); renderVerdict(); renderBrief();
+  renderCards(list); renderTrend(list); renderCompare(list); renderQuick(); renderActive(); renderBody(list); renderFoot(list); trimSimple(); updateHead(); renderVerdict(); renderInsights(); renderBrief();
 }
 
 // ── 열 메뉴 ──────────────────────────────────────────────────────────
